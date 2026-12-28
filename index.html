@@ -41,17 +41,18 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--px);font-weight:900}
 #hero{position:absolute;left:clamp(16px,4vw,44px);top:clamp(12px,2.6vh,30px);width:min(520px,calc(100% - 32px));pointer-events:none}
 #hero h1{font-size:clamp(34px,5vw,54px);line-height:.98}
 #hero p{margin-top:8px;max-width:21em}
+#day{pointer-events:auto;margin-top:12px;display:flex;align-items:center;gap:10px}#day i{display:flex;gap:2px}#day img{height:22px}
 #top{position:absolute;right:16px;top:16px;display:flex;gap:10px;align-items:center}
 #top .cub{background:var(--paper);border:3px solid var(--ink);padding:7px 12px;min-height:54px}
 .cub{display:flex;align-items:center;gap:8px;font:900 24px/1 var(--px)}.cub img{height:34px}
 @media(orientation:portrait) and (min-width:701px){#hero{width:calc(100% - 390px)}}
-@media(max-width:700px){#top{top:auto;bottom:12px;left:16px;justify-content:space-between}#hero h1{font-size:34px}#hero p{font-size:16px}}
+@media(max-width:700px){#top{top:auto;bottom:12px;left:12px;right:12px;gap:6px;justify-content:space-between}#top .b{padding:8px 12px;font-size:18px}#hero h1{font-size:34px}#hero p{font-size:16px}}
 </style>
 <main id="map" class="scr">
   <canvas id="scene" aria-hidden="true"></canvas>
-  <div id="hero"><h1>Шахматное королевство</h1><p id="mapsay">Решай задачи, получай кубики и строй свой замок!</p></div>
+  <div id="hero"><h1>Шахматное королевство</h1><p id="mapsay">Решай задачи, получай кубики и строй свой замок!</p><button class="b" id="day"></button></div>
   <div id="nodes"></div>
-  <div id="top"><div class="cub" id="cubs" aria-label="Кубики"></div><button class="b" id="parents">Родителям</button></div>
+  <div id="top"><div class="cub" id="cubs" aria-label="Кубики"></div><button class="b" id="chestb">Сундук</button><button class="b" id="parents">Родителям</button></div>
 </main>
 
 <style>
@@ -132,12 +133,14 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--px);font-weight:900}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #gain{justify-content:center;margin-bottom:16px}
 .conf{position:fixed;top:-40px;z-index:30;pointer-events:none;animation:fall 2.6s linear forwards}
-#pick .card,#pcard{width:min(860px,100%);text-align:left;align-self:start}
-#pick header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#pick h3{font-size:23px;margin:16px 0 8px}
+#pick .card,#chest .card,#pcard{width:min(860px,100%);text-align:left;align-self:start}
+#pick header,#chest header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#pick h3,#chest h3{font-size:23px;margin:16px 0 8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.tiles.num{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
 .tiles .b{padding:8px;font-size:17px;min-height:64px}.tiles .b.done{background:#a8d47f}
 .tiles i{display:flex;justify-content:center;gap:2px;margin-top:5px;height:17px}.tiles i img{height:17px}
+#cht{margin:0}.gf{display:grid;justify-items:center;gap:4px}.gf small{font:700 14px/1.2 Nunito,sans-serif}.gf[disabled]{opacity:.6}
+.mb{display:grid;grid-template-columns:repeat(4,24px);border:3px solid var(--ink)}.mb u{height:24px}.mp{display:flex;gap:4px}.mp img{height:54px}
 .on2{background:var(--sun)!important}
 #pcard p{font-size:17px;margin-bottom:12px}
 .pr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 9em;gap:12px;align-items:center;margin:7px 0;font-size:16px}
@@ -147,7 +150,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--px);font-weight:900}
 </style>
 <div class="ov" id="start"><div class="card"><div class="art" id="sart"></div><h2>Привет, я Квик!</h2><p>Волшебник захватил Шахматный остров. Побеждай его, получай кубики и строй свой замок!</p><button class="b go" id="go">Поехали!</button></div></div>
 <div class="ov" id="pick" hidden><div class="card"><header><h2 id="pt"></h2><button class="b" id="pkx">Закрыть</button></header><div id="pb"></div></div></div>
-<div class="ov" id="win" hidden><div class="card"><div class="st" id="wst"></div><h2 id="wt"></h2><p id="wp"></p><div class="cub" id="gain"></div><div class="row"><button class="b go" id="next">Дальше</button><button class="b" id="re">Ещё раз</button><button class="b" id="tomap">На карту</button></div></div></div>
+<div class="ov" id="chest" hidden><div class="card"><header><h2>Сундук</h2><button class="b" id="chx">Закрыть</button></header><p id="cht"></p><div id="chb"></div></div></div>
+<div class="ov" id="win" hidden><div class="card"><div class="st" id="wst"></div><h2 id="wt"></h2><p id="wp"></p><div class="cub" id="gain"></div><div class="row"><button class="b go" id="next">Дальше</button><button class="b" id="rev" hidden>Разбор партии</button><button class="b" id="re">Ещё раз</button><button class="b" id="tomap">На карту</button></div></div></div>
 <div class="ov" id="par" hidden><div class="card" id="pcard"><h2>Родителям</h2><p id="psum"></p><div id="prows"></div><p id="pvoice" style="margin-top:14px"></p><p>Одно занятие лучше держать в пределах 10–15 минут. Прогресс хранится только на этом устройстве, в этом браузере.</p><div class="row"><button class="b" id="mute"></button><button class="b" id="reset">Стереть прогресс</button><button class="b go" id="pclose">Закрыть</button></div></div></div>
 
 <script src="rules.js"></script>
@@ -177,8 +181,15 @@ function vox(key,map,pal){if(cache[key])return cache[key];
  all((x,y,X,Y,p)=>{c.fillStyle='om'.includes(M[y][x])?p:tint(p,.9+rnd(x+3,y)*.16);c.fillRect(X,Y,s,s)});
  return cache[key]=cv.toDataURL()}
 const img=u=>`<img src="${u}" alt="" draggable="false">`;
+const PCS=[
+{n:'Обычные',s:0},
+{n:'Золото и сталь',s:30,p:[{'#':'#ffd75e',s:'#b4541f',o:INK,m:'#9a6a1c',y:'#fff3b0',t:'#b4541f'},{'#':'#4d5663',s:'#e08a2e',o:'#ffffff',m:'#c4ccd6',y:'#e08a2e',t:'#e08a2e'}]},
+{n:'Лёд и вулкан',s:80,p:[{'#':'#d4f1fb',s:'#2f86c9',o:INK,m:'#6f93a8',y:'#8fd8f5',t:'#2f86c9'},{'#':'#5a2f2c',s:'#ff6a2b',o:'#ffffff',m:'#e0b8a0',y:'#ffb02e',t:'#ff6a2b'}]},
+{n:'Лесные',s:140,p:[{'#':'#f3e6bd',s:'#3f8f45',o:INK,m:'#8b6b3e',y:'#9bd35a',t:'#3f8f45'},{'#':'#2f5a3c',s:'#e6c14a',o:'#ffffff',m:'#bfe0b0',y:'#e6c14a',t:'#e6c14a'}]},
+{n:'Космос',s:210,p:[{'#':'#f1ecff',s:'#ff6fb5',o:INK,m:'#8f7fc0',y:'#ff6fb5',t:'#ff6fb5'},{'#':'#26326b',s:'#ffd33a',o:'#ffffff',m:'#aab8ff',y:'#ffd33a',t:'#ffd33a'}]}];
+const BRD=[{n:'Трава',s:0,l:['#ecd9a2','#e9d59c'],d:['#5c9e44','#60a348']},{n:'Пустыня',s:15,l:['#f7e3b0','#f3dca4'],d:['#c9824a','#cd884f']},{n:'Море',s:50,l:['#e3f1f5','#d8eaf1'],d:['#3f8fc4','#4595ca']},{n:'Снежные горы',s:110,l:['#f5f9fc','#ebf2f8'],d:['#7f97b2','#859db8']},{n:'Аметист',s:170,l:['#eee2fa','#e7d8f6'],d:['#8a63c9','#9069cf']},{n:'Лава',s:250,l:['#ecd2b4','#e6caa8'],d:['#a63b2a','#ad4230']}];
 const PW={'#':'#f6efdd',s:'#d63f35',o:INK,m:'#a5786a',y:'#ffcf3a',t:'#d63f35'},PB={'#':'#5a4a78',s:'#37c4c9',o:'#ffffff',m:'#cfc3ea',y:'#37c4c9',t:'#37c4c9'};
-const sprite=(t,c)=>img(vox(t+c,SPR[t],c==='w'?PW:PB));
+const spr=(t,c,i)=>img(vox(t+c+i,SPR[t],(PCS[i].p||[PW,PB])[c==='w'?0:1])),sprite=(t,c)=>spr(t,c,S.pcs);
 const kvik=()=>img(vox('kvik',SPR.n,{'#':'#f0a04b',s:'#2fa7b0',o:INK,m:INK,t:'#d63f35'}));
 const wiz=()=>img(vox('wiz',WIZ,{'#':'#6b4aa0',p:'#6b4aa0',y:'#ffcf3a',f:'#f1c79b',o:INK,w:'#f4f1ea'}));
 const star=(on=1)=>img(vox('st'+on,STAR,{'#':'#ffcf3a',y:on?'#ffcf3a':'#d3c39b'}));
@@ -197,7 +208,7 @@ function cube(k,u){const id=k+u;if(cubeC[id])return cubeC[id];const T=TY[k],H=u*
 const drawCube=(c,k,u,x,y)=>c.drawImage(cube(k,u),x-u-1,y-u/2-1,2*u+2,u*2.05+2); /* x,y — центр верхней грани */
 const cubeImg=k=>{const id='img'+k;return cache[id]=cache[id]||cube(k,24).toDataURL()};
 const tex=(a,seed)=>{const cv=document.createElement('canvas');cv.width=cv.height=8;const c=cv.getContext('2d');for(let i=0;i<8;i++)for(let j=0;j<8;j++){c.fillStyle=tint(a,.93+rnd(i+seed,j)*.12);c.fillRect(i,j,1,1)}return`url(${cv.toDataURL()})`};
-const TL=[tex('#ecd9a2',1),tex('#e9d59c',40)],TD=[tex('#5c9e44',9),tex('#60a348',70)];
+const sqTex=(d,i)=>{const k='sq'+S.brd+d+i;return cache[k]=cache[k]||tex(BRD[S.brd][d?'d':'l'][i],(d?[9,70]:[1,40])[i])};
 const rock=()=>img(cache.rock=cache.rock||cube('c',30).toDataURL());
 
 /* ---------- уровни ---------- */
@@ -254,6 +265,8 @@ const BASE=[
 
 const PZ={"mate":[["5k2/6p1/4Q1P1/4P3/1pP3P1/5b2/1P3K2/8 w - - 0 1",["e6f7"]],["8/7Q/3P1k2/1pp2B1p/8/P1PP4/5K2/4R3 w - - 0 1",["h7g6"]],["3k2n1/p1p1pp1p/4B3/7b/P5Q1/8/2P5/6K1 w - - 0 1",["g4g8"]],["6k1/p7/R6Q/3PN1B1/2p2p2/5P2/1P2K3/6N1 w - - 0 1",["a6g6"]],["8/5R2/6k1/7p/5B1P/1p3NP1/BP2RP2/6K1 w - - 0 1",["f3e5"]],["6k1/1pp2p2/3p3Q/8/4NP2/q7/P2P2P1/6K1 w - - 0 1",["e4f6"]],["2k4b/p1pp2p1/2Q1q3/4p3/P2P4/8/2P1P3/1K6 w - - 0 1",["c6a8"]],["7k/7p/2bQ4/5pPB/1pp1rP1P/1P6/8/6K1 w - - 0 1",["d6f8"]],["4k3/7p/2b2Q2/3B1pP1/1pp1rP1P/1P6/8/6K1 w - - 0 1",["d5c6"]],["7k/2p3R1/1p3N2/5ppr/2P1r3/P7/4P1PP/1K6 w - - 0 1",["g7g8"]],["6k1/1pp2ppp/nN5r/p2b4/8/4R1P1/2P4P/5K2 w - - 0 1",["e3e8"]],["2b2k2/1p4pp/1B2Qp2/2p5/5P2/1rP1P3/6PP/7K w - - 0 1",["b6c5"]],["2q3rk/1ppp3p/5p2/p3N3/8/b5R1/PP2P3/5K2 w - - 0 1",["e5f7"]],["4Q3/6pk/3P2N1/pR3P1p/P2P4/3BB1bP/6K1/3R4 w - - 0 1",["e8h8"]],["5k2/pp1ppp2/7p/b5p1/8/rnQ5/P1PPP2P/5K2 w - - 0 1",["c3h8"]],["2N1k3/1PP2r2/2R2ppp/8/p3p3/B3P1PP/B7/1K1R4 w - - 0 1",["d1d8"]],["3k4/1Rppp1pp/5p2/q4r1N/8/2P5/1P1PP1PP/6K1 w - - 0 1",["b7b8"]],["7k/pp3Rpp/2b2p2/4p3/7P/1P5r/P1P1PP2/5K1B w - - 0 1",["f7f8"]],["4kr2/1p6/p2Q2n1/P2Np1Np/4P2P/2P3P1/RP6/4K2R w K - 0 1",["d5c7"]],["r5kr/p1qN3p/1pBp2p1/8/2pQ4/P5P1/1PP2PP1/R4K2 w - - 0 1",["c6d5"]]],"free":[["6k1/2p5/5p2/4B1n1/3b4/P1N1P3/8/2K5 w - - 0 1",["e5d4"]],["4k3/r3p3/2N5/6bp/6P1/2PP4/P3P3/5K2 w - - 0 1",["c6a7"]],["6kN/2rp3R/6r1/4p3/P2PP3/8/2P2P2/1K6 w - - 0 1",["h8g6"]],["8/p3p1kp/8/3p1r2/r7/1P2R2b/P4P1P/1K3B2 w - - 0 1",["f1h3"]],["2k4n/p1pp4/8/6pp/6P1/b7/PPP2P1R/6K1 w - - 0 1",["b2a3"]],["6k1/pp1ppp2/2p4p/1b1Qq3/8/8/P2P3P/7K w - - 0 1",["d5e5"]],["8/1p2kpB1/p3p3/2n1R2p/3PP3/5bP1/P6P/1K6 w - - 0 1",["e5c5"]],["3k4/2ppp1p1/4Bb1p/8/2Q1q3/8/PPPP1P2/1K6 w - - 0 1",["c4e4"]],["R1n5/rp1p2kB/4ppp1/8/8/P5P1/1P1P1P1P/5K2 w - - 0 1",["a8c8"]],["8/pp1pkp1p/2r2R2/2pB4/4Pr2/3P1P1P/6P1/1K6 w - - 0 1",["f6f4"]]],"fork":[["6k1/5p1p/3p4/7N/1P2q3/2P5/3P2P1/5K2 w - - 0 1",["h5f6"],"g8f8","f6e4",["qe4","kg8"]],["b5k1/2pp2p1/4p3/6Qp/8/7r/2P2P2/6K1 w - - 0 1",["g5d8"],"g8h7","d8a8",["ba8","kg8"]],["8/3k3b/p3pR2/P1p1P3/6P1/4BP2/5K2/8 w - - 0 1",["f6f7"],"d7c6","f7h7",["kd7","bh7"]],["n1q3k1/5p2/6N1/2p5/8/B6P/2PP1PP1/1K6 w - - 0 1",["g6e7"],"g8h7","e7c8",["qc8","kg8"]],["8/n4pk1/2p2N2/p7/2P2P2/6r1/P2P3P/7K w - - 0 1",["f6h5"],"g7g6","h5g3",["rg3","kg7"]],["1k4b1/8/2p2p1r/4p3/3R4/PNP1P3/5P2/1K6 w - - 0 1",["d4d8"],"b8a7","d8g8",["kb8","bg8"]],["4k3/1p6/N1p1q1p1/p3p3/8/2P5/3PPR1P/7K w - - 0 1",["a6c7"],"e8e7","c7e6",["qe6","ke8"]],["4k1r1/3p3p/8/1N3b2/P4P2/6P1/1PPP3P/5K2 w - - 0 1",["b5d6"],"e8d8","d6f5",["bf5","ke8"]],["3k4/2p4p/8/6r1/rP1N4/8/P3PPPP/R5K1 w - - 0 1",["d4e6"],"d8c8","e6g5",["rg5","kd8"]],["8/1Q2p1kp/p1b5/3p1B2/P6r/1Pr5/4P3/5K2 w - - 0 1",["b7e7"],"g7h6","e7h4",["rh4","kg7"]],["6k1/2p2p1p/r5pr/8/6Q1/4P2P/PP1P2P1/7K w - - 0 1",["g4c8"],"g8g7","c8a6",["ra6","kg8"]],["3k3N/p1pp2p1/1p1qp1Q1/5n2/8/1P2P1P1/P7/6K1 w - - 0 1",["h8f7"],"d8e7","f7d6",["qd6","kd8"]],["1k6/2ppp1rp/5N2/4r3/1P1P4/P7/2P1PPP1/6K1 w - - 0 1",["f6d7"],"b8b7","d7e5",["re5","kb8"]],["2k5/pN1p1bnp/2p1p3/1p6/1R6/8/P3PPPP/7K w - - 0 1",["b7d6"],"c8c7","d6f7",["bf7","kc8"]]],"skew":[["2k1r3/3pp3/3r4/8/4Q3/7b/P2P1P2/2K5 w - - 0 1",["e4a8"],"c8c7","a8e8",["kc8"]],["6kq/2pp2pp/1p2b3/8/2P5/Q7/5P2/6K1 w - - 0 1",["a3a8"],"g8f7","a8h8",["kg8"]],["6kq/2p1pp2/8/8/1P2P3/6P1/P6N/3R2K1 w - - 0 1",["d1d8"],"g8g7","d8h8",["kg8"]],["q2k4/pp1p3p/8/5Rp1/2P5/P3P3/1P4P1/2K5 w - - 0 1",["f5f8"],"d8e7","f8a8",["kd8"]],["1qk5/4R2p/1p3p2/4p3/8/P4PP1/1P1P3N/1K6 w - - 0 1",["e7e8"],"c8c7","e8b8",["kc8"]],["rn2k2r/p3p2p/2q4b/1p2P1p1/8/5N1b/1PnQ1PP1/1RBR2K1 w - - 0 1",["d2d8"],"e8f7","d8h8",["ke8"]]],"mate2":[["6k1/Q3pppp/8/3q4/1P6/8/5PPP/1K6 w - - 0 1",["a7b8"]],["3Q4/p2N4/6k1/1QpPp1B1/R4p2/5P2/1P2K3/6N1 w - - 0 1",["d7e5"]],["2k5/p1ppp3/1R5b/7p/2B4P/1n3r2/2PP4/6K1 w - - 0 1",["c4a6"]],["5k2/8/p1Q1p3/1p2N3/1P1P1p2/P3P1Pp/7P/2R3K1 w - - 0 1",["c6d7","c6b7"]],["3R4/r5k1/7p/1p2bPpB/3P4/5N2/Q4P1P/5RK1 w - - 0 1",["d8g8"]],["3r3k/3N1ppp/8/7q/4Q1b1/P2P4/1P1B4/R1K1R3 w - - 0 1",["e4e8"]],["4k3/2r5/pQ2p3/1p2Np2/1P1P4/P3P1Pp/7P/2R3K1 w - - 0 1",["c1c7"]],["6k1/4r2p/2Pp1Q1P/p5P1/1P1K4/p1N1B3/N1P5/1R6 w - - 0 1",["f6e7"]],["8/1PP1Nk2/4Rppp/8/p3p3/B3P1PP/B7/1K1R4 w - - 0 1",["c7c8q","b7b8q"]],["8/1p2kp2/p2p4/3rNQpp/7n/1P6/P2PP1PP/6K1 w - - 0 1",["f5f7"]]]};
 for(const l of Object.values(PZ))for(const p of l)p[1]=p[1].filter(u=>u.length<5||u[4]==='q').map(u=>u.slice(0,4));
+/* задания дня: по одному на день, по кругу */
+const DAYP=[["mate","4B3/8/P7/8/P7/2R3R1/5KP1/3k4 w - - 0 1",["g3d3"]],["free","8/3N4/r3p1pk/Q4r2/p4p2/5P2/4K3/8 w - - 0 1",["a5a6"]],["mate","8/3P4/8/4N3/5PKp/P7/6pk/2R5 w - - 0 1",["e5f3"]],["mate2","7k/5Q2/7p/7B/8/P5P1/4P3/5K2 w - - 0 1",["h5g6"]],["mate","5k2/2R5/3R1p2/5N2/p4P2/P3P3/8/5K1B w - - 0 1",["d6d8"]],["free","7k/p1pR2p1/2p3n1/5r2/1P5p/8/P1B2P1P/1K6 w - - 0 1",["c2f5"]],["fork","8/2p1k1r1/1pBp4/1P6/p1PN4/P2P1K2/2R2P2/8 w - - 0 1",["d4f5"],"e7f6","f5g7",["ke7","rg7"]],["mate","7r/4R3/8/P4b1p/4B2k/4Q3/P4Kp1/8 w - - 0 1",["e3g3"]],["free","2R4r/1p3p2/5k2/p4N2/1P2B3/P2nP2p/5P2/4RK2 w - - 0 1",["c8h8"]],["mate","8/4Q3/2k5/Bpp5/p2p4/P7/1P1N4/2RK4 w - - 0 1",["c1c5"]],["mate2","8/6Q1/5B2/3b3k/P3p3/4b2P/5PK1/8 w - - 0 1",["f2e3"]],["mate","5Q2/7k/7p/8/P2P1PP1/4Bn2/6K1/r4B2 w - - 0 1",["f1d3"]],["free","7r/2p2kp1/1p2Nn2/5PB1/1p2N3/2P5/P5K1/3qR3 w - - 0 1",["e1d1"]],["fork","3k1b1R/1r1b1P2/1p3n2/2Ppp3/pP6/P1P2P2/3QN1B1/1R2K3 w - - 0 1",["d2h6"],"d8c7","h6f8",["nf6","bf8"]],["mate","8/4R1bk/R7/1P6/p6p/2Q5/1P3PP1/6K1 w - - 0 1",["c3g7"]],["free","6rk/2p1Pbp1/r6p/p7/p1P2Q2/P1Bp4/6KP/8 w - - 0 1",["f4f7"]],["mate","2k5/3n4/3QR3/p2b3p/3P4/PR4PK/8/8 w - - 0 1",["e6e8"]],["mate2","2Q5/8/Nk1P4/8/Rn6/1Pp3P1/2P4K/8 w - - 0 1",["c8c7","a6b4"]],["mate","2b2r2/2Q5/k5N1/2p1p3/6N1/P7/1RP4K/8 w - - 0 1",["c7b6"]],["free","3k3r/6p1/p2P1pQ1/3p3p/5B2/5q1b/5PP1/R4RK1 w - - 0 1",["g2f3"]],["fork","N1k2br1/1p1b1p2/p1n4p/4p3/q1P4B/1N3B1P/PP4P1/R4RK1 w - - 0 1",["a8b6"],"c8b8","b6a4",["qa4","kc8"]],["mate","q1k4r/4Q1B1/3P4/7p/3p4/6Pb/5P2/1R4K1 w - - 0 1",["e7c7"]],["free","8/1pp2p1k/r4B1P/p5r1/3pP3/3P4/PPP4P/6RK w - - 0 1",["f6g5"]],["mate","6k1/p2R4/7p/1Pn3p1/2p1R3/7P/5bPK/8 w - - 0 1",["e4e8"]],["mate2","2KQ1b1k/8/p1p1p3/3BP2p/8/1p6/8/8 w - - 0 1",["d8f8"]],["mate","R7/5k2/2N3p1/6Q1/3P4/4n1Pp/5P1P/6KB w - - 0 1",["g5e7"]],["free","r1k4r/p2bRp1p/6p1/2P4n/2Q1P3/3p2P1/q2N4/3R2K1 w - - 0 1",["c4a2"]],["fork","r1bk3r/p2n1ppp/3N4/1pp3q1/3p4/4P1P1/PB2K2P/R2Q1B1R w - - 0 1",["d6f7"],"d8c7","f7g5",["qg5","kd8","rh8"]],["mate","6R1/p7/2p4k/1P3Q2/5pn1/1P3N2/2P1K1Pn/8 w - - 0 1",["f5g6"]],["free","4rb1r/2k3p1/pp1p2P1/3P1p2/3p4/3B1K2/PPP3P1/4B2R w - - 0 1",["h1h8"]],["mate","1k2r3/4bp2/2Q5/2nBP1N1/6R1/2P1B3/8/R4K2 w - - 0 1",["a1a8"]],["mate2","7R/1B1k1p2/2R5/5N2/p4P2/P3P2p/8/5K2 w - - 0 1",["h8c8"]],["mate","4R2N/3B2k1/1P5p/8/p7/3QP1p1/1P1bP3/6K1 w - - 0 1",["d3g6"]],["free","r6k/1p1bq3/4p2p/3P1r2/p2R1PnP/P1N1Q1P1/1P2B3/5RK1 w - - 0 1",["e2g4"]],["fork","6k1/ppp4p/2q3p1/1Nn1r3/1nP3Q1/2Np1r1P/PP1P1P2/R1B2RK1 w - - 0 1",["b5d4"],"c6f6","d4f3",["rf3","qc6"]],["mate","8/7p/1p3R2/p6k/P5p1/2P1K1B1/3N2PP/5R2 w - - 0 1",["f1f5"]],["free","rn6/ppp2k1p/4p1pb/8/b2p4/1PPP1KPB/P4P1P/1R3R2 w - - 0 1",["b3a4"]],["mate","1Q6/p4r1p/6k1/4Q2b/2q4P/2b5/PP4PK/4R3 w - - 0 1",["e5g5"]],["mate2","8/k7/p6R/1p6/5R2/2n5/3B1PPP/1N4K1 w - - 0 1",["f4f7"]],["mate","5Q1N/7k/5R1p/p3P3/P1p5/4N1PP/6PK/5r2 w - - 0 1",["f6h6"]],["free","2kr4/ppq1bppp/8/2n5/2B1Q3/2P1nP1P/PP1N1P2/2KR3R w - - 0 1",["e4e3"]],["mate","8/4n1p1/p2N4/1B1k3p/1P2R3/P2r4/3R1PK1/2B5 w - - 0 1",["d2d3"]],["mate","2Bk4/pR3p2/8/4R1p1/1Q4p1/1P4P1/P1b2P1P/6K1 w - - 0 1",["b4f8"]],["free","r1b1r1k1/p2N1p2/1pp3p1/3p3p/3R3q/P1pB1NP1/1PQ2n2/4R1K1 w - - 0 1",["e1e8"]],["mate","1R6/2R4B/p7/k1B1p3/2P3P1/1P2r2p/P6P/3R2K1 w - - 0 1",["c5b4"]],["mate2","2R2Q2/7p/6p1/nk2N3/R2p1P2/7P/5P2/5K2 w - - 0 1",["f8b4","a4b4"]],["mate","7r/2p3Q1/p2kp1P1/2p4p/B7/P1N5/1PK3P1/5R2 w - - 0 1",["f1d1"]],["free","r3r1k1/pp3pq1/2p4p/4n1p1/4N3/P1Q3Pb/1P2PPBP/R2R1K2 w - - 0 1",["g2h3"]],["mate","r4rk1/5p2/5QpB/5b2/3P3P/P2p1Pq1/6P1/3K3R w - - 0 1",["f6g7"]],["mate","1k2r3/2R1b1B1/p4p2/8/1p2Q2P/P5P1/1P3PB1/4R1K1 w - - 0 1",["e4b7"]],["free","rn5r/1p1k1pNp/p4n2/6q1/PpBP4/8/1P3PPP/RNB1R1K1 w - - 0 1",["c1g5"]],["mate","8/ppQNq2p/4k1p1/1N6/1nP5/1P1p3P/PB1P4/5RK1 w - - 0 1",["b5d4"]],["mate2","7k/2Q3b1/5R2/pP4p1/8/7P/1P3PP1/4R1K1 w - - 0 1",["e1e8"]],["mate","2r3k1/1r3NBp/p4P2/1pP4B/PbQ5/8/1P3P1P/3R2K1 w - - 0 1",["f7h6"]],["free","r1b2q2/1pnkp2r/2ppN1Q1/5p2/3P4/P2BP1P1/P1PN1P2/R2K4 w - - 0 1",["e6f8"]],["mate","R2nk1r1/2Q5/2p1r3/1p4p1/3p1P1P/P2B2P1/1PP5/2K4R w - - 0 1",["a8d8"]],["mate","4k2r/p4p1p/2pQ2p1/1p6/P3N3/1B4P1/1PP1K2P/R1q1R3 w - - 0 1",["e4f6"]],["mate","2r1rk2/4bp2/2q2pQp/4p3/p7/pBP3P1/3NK2P/3R1R2 w - - 0 1",["g6f7"]],["mate","B1b5/2Q3b1/4p1pk/n1p1NpNp/2P2P1P/p4PP1/P7/BR2K2R w K - 0 1",["e5f7"]],["mate2","8/2Q4p/N1nP4/1k6/1p6/1PB3P1/2P5/5RK1 w - - 0 1",["c7b7","f1a1"]]];
 const WHO={q:'ферзём',r:'ладьёй',b:'слоном',n:'конём',p:'пешкой',k:'королём'},WHAT={k:'короля',q:'ферзя',r:'ладью',b:'слона',n:'коня',p:'пешку'},GEN={k:'королём',q:'ферзём',r:'ладьёй',b:'слоном',n:'конём',p:'пешкой'};
 const pc=(fen,s)=>{const row=fen.split(' ')[0].split('/')[8-s[1]].replace(/\d/g,d=>'.'.repeat(d));return row['abcdefgh'.indexOf(s[0])].toLowerCase()};
 const vary=(a,i)=>a[i%a.length];
@@ -285,10 +298,41 @@ const BLACK={id:'bl',name:'Играем чёрными',t:'n',dark:1,lv:[
  ln('Отвечаем на d4','Волшебник пошёл d4. Ответим крепко!','Крепкая позиция, как стена! Это отказанный ферзевый гамбит.',[['d7d5 c2c4','Займи центр: d5!'],['e7e6 b1c3','Это гамбит. Не бери пешку, лучше укрепи d5 пешкой e6.'],['g8f6 c1g5','Конь на f6.'],['f8e7 e2e3','Слон связал коня. Поставь своего слона на e7, и связки нет!'],['e8g8 g1f3','Рокировка!'],['b8d7','Конь на d7 помогает коню f6.']],{...B,first:'d2d4'}),
  ln('Защита от атаки f7','Помнишь атаку на f7? Теперь научимся её отбивать!','Мы отдали пешку, но быстро выводим фигуры. Атака отбита!',[['e7e5 g1f3','Пешка на e5.'],['b8c6 f1c4','Конь на c6.'],['g8f6 f3g5','Конь на f6.'],['d7d5 e4d5','Двое напали на f7! Закрой слону дорогу: d5!'],['c6a5 c4b5','Не бери на d5 конём! Прыгни на a5 и напади на слона.'],['c7c6 d5c6','Шах! Закройся пешкой c6 и снова напади на слона.'],['b7c6','Забери пешку и опять напади на слона!']],{...B,first:'e2e4'}),
  ln('Сицилианская защита','Самый боевой ответ на e4! Её любят чемпионы.','Это Сицилианская защита! Позиция острая, скучно не будет.',[['c7c5 g1f3','Ходи c5! Берём центр сбоку.'],['d7d6 d2d4','Пешка d6 не пускает его на e5.'],['c5d4 f3d4','Меняй пешку на d4.'],['g8f6 b1c3','Конь на f6 нападает на e4.'],['a7a6','Пешка a6: не пускаем фигуры на b5!']],{...B,first:'e2e4'})]};
+/* ---------- эндшпиль ---------- */
+const LN={no:'Сейчас учим другой ход.'},ed=(t,n,fen,say,yes)=>({k:'end',t,n,size:8,fen:fen+' w - - 0 1',say,yes}),mt=(n,fen,say,no)=>({k:'mate',n,size:8,fen:fen+' w - - 0 1',say,no});
+const END={id:'end',name:'Эндшпиль',t:'k',lv:[
+ mt('Мат ферзём','k7/8/1K6/8/8/8/8/4Q3','Эндшпиль — это конец партии, когда фигур осталось мало. Чужой король в углу, наш король рядом. Поставь мат ферзём!','Напади на короля по самой последней линии!'),
+ mt('Ферзь и защитник','7k/8/5K2/8/8/8/6Q1/8','Ферзь может встать вплотную к чужому королю, если наш король его защищает. Поставь мат!','Поставь ферзя рядом с чужим королём, туда, где его защитит наш король.'),
+ ed('q','Осторожно, пат!','k7/8/8/1KQ5/8/8/8/8','Если шаха нет, а ходить некуда, это пат. Пат — ничья! Поставь мат в два хода и не попади в пат.','Мат, а не пат! Ты следишь, чтобы у короля была клетка.'),
+ ln('Ферзь идёт тенью','Одному ферзю мата не поставить. Сначала загоним короля в угол. Секрет: ферзь встаёт от короля на прыжок коня.','Король в углу! Теперь ферзь ждёт, а наш король идёт на помощь.',[['b2d4 e6e7','Шаг первый: ферзь на d4. От него до короля ровно прыжок коня!'],['d4d5 e7f6','Король шагнул назад. Повтори за ним: ферзь на d5.'],['d5e4 f6g7','Король шагнул вбок и вперёд. Шагни так же: ферзь на e4.'],['e4f5 g7h6','Снова как тень: ферзь на f5.'],['f5g4 h6h7','Король у края! Ферзь на g4.'],['g4g5 h7h8','Последний шаг тени: ферзь на g5.']],{fen:'8/8/4k3/8/8/8/1Q6/4K3 w - - 0 1',...LN}),
+ ln('Король идёт на помощь','Чужой король заперт в углу. Ферзь стоит на месте, а наш король идёт к нему.','Мат! Запомни три шага: загнать в угол, подвести короля, поставить мат.',[['d4e5 h8h7','Шаг первый: веди короля ближе, на e5.'],['e5f6 h7h8','Шаг второй: король на f6. Теперь он защитит ферзя.'],['g5g7','Шаг третий: ферзь на g7. Мат!']],{fen:'7k/8/8/6Q1/3K4/8/8/8 w - - 0 1',...LN}),
+ ed('q','Поймай короля','3k4/8/8/8/3K4/8/8/7Q','Теперь ты сам! Чужой король уже у края. Запри его ферзём, подведи своего короля и поставь мат.','Король пойман! Ферзь и король работают вместе.'),
+ ed('q','Большая охота','8/8/4k3/8/8/8/1Q6/4K3','Король убежал в центр. Шаг первый: ферзём загони его к краю. Шаг второй: подведи своего короля. Шаг третий: мат!','Ты умеешь ставить мат ферзём! Это нужно в каждой партии.'),
+ ln('Лесенка','Две ладьи ставят мат лесенкой. Одна держит стену, другая даёт шах. Потом меняются!','Мат лесенкой! Две ладьи справятся даже без короля.',[['g2g4 e5d5','Шаг первый: построй стену. Ладья g2 на g4.'],['h3h5 d5d6','Вторая ладья шагает через стену: на h5. Шах!'],['g4g6 d6d7','Теперь очередь первой: на g6. Шах!'],['h5h7 d7d8','Снова вторая: на h7. Шах!'],['g6g8','Последняя ступенька: на g8. Мат!']],{fen:'8/8/8/4k3/8/7R/6R1/1K6 w - - 0 1',...LN}),
+ {k:'m2',n:'Две ладьи сами',size:8,fen:'8/3k4/6R1/7R/8/8/8/K7 w - - 0 1',best:['h5h7'],say:'Доделай лесенку: мат в два хода!',no:'Вспомни лесенку: одна ладья держит стену, другая даёт шах.',no2:'Подсказка: ходи ладьёй с h5.',mid:'Верно! Король отступает…',yes:'Лесенка построена! Отличный мат.'},
+ mt('Мат ладьёй','3k4/8/3K4/8/8/8/8/6R1','Короли стоят напротив. Наш король закрыл три клетки. Поставь мат ладьёй!','Дай шах ладьёй по последней линии!'),
+ ln('Короли напротив','Ладье нужен помощник, наш король. Мат получится, когда короли встанут друг напротив друга.','Мат! Короли напротив, ладья бьёт по краю.',[['e5e6 e8f8','Шаг первый: поставь короля напротив чужого, на e6.'],['a1g1 f8e8','Он сбежал вбок. Шаг второй: ладья на g1, туда ему больше нельзя!'],['g1g8','Он вернулся, и короли снова напротив. Мат ладьёй на g8!']],{fen:'4k3/8/8/4K3/8/8/8/R7 w - - 0 1',...LN}),
+ ln('Погоня вдоль края','Чужой король побежит вдоль края. Наш король побежит за ним!','Мат! Ладья держит стену, король гонит в угол.',[['a1a7 e7d8','Ладья на a7: строим стену. Шах!'],['e5d6 d8e8','Король на d6, прямо напротив.'],['d6e6 e8f8','Беги за ним: король на e6.'],['e6f6 f8g8','Дальше: король на f6.'],['f6g6 g8h8','Ещё шаг: король на g6.'],['a7a8','Дальше угол, бежать некуда! Ладья на a8, мат!']],{fen:'8/4k3/8/4K3/8/8/8/R7 w - - 0 1',...LN}),
+ ed('r','Ладья и король','8/2k5/8/2K5/8/8/7R/8','Теперь сам! Ладья строит стену, король встаёт напротив, потом мат.','Мат ладьёй! Это умеют не все взрослые.'),
+ ed('r','Трудная охота','8/8/3k4/8/3K4/8/8/7R','Самое трудное: король в центре. Стена ладьёй, потом король напротив, и так шаг за шагом. Не спеши!','Вот это мастерство! Ты загнал короля через всю доску.'),
+ ed('p','Беги, пешка!','8/8/8/8/P6k/8/8/K7','Пешка мечтает стать ферзём. Чужой король далеко и не догонит. Беги!','Пешка стала ферзём! Чужой король не успел.'),
+ ln('Король впереди пешки','Чужой король рядом. Одна пешка не пройдёт. Наш король идёт первым и открывает ей дорогу!','Пешка стала ферзём! Король был впереди и расчистил ей путь.',[['e6d6 e8d8','Шаг первый: отойди королём на d6 и открой пешке дорогу.'],['e5e6 d8e8','Шаг второй: пешка на e6.'],['e6e7 e8f7','Ещё шаг: пешка на e7. Чужому королю пришлось уйти!'],['d6d7 f7g7','Король на d7: теперь он защищает клетку e8.'],['e7e8','Пешка на e8. Теперь это ферзь!']],{fen:'4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',...LN}),
+ ed('p','Проводи пешку','8/8/5k2/3K4/4P3/8/8/8','Доведи пешку до края! Помни: сначала король, потом пешка.','Пешка дошла! Король был ей хорошим другом.'),
+ ed('p','Шаг в шаг','8/8/3k4/8/4P1K1/8/8/8','Здесь побеждает только один ход. Подумай: кому идти первым, королю или пешке?','Каждый ход точный! Это задача для настоящих мастеров.')]};
+/* ---------- планы в середине игры ---------- */
+const PLAN={id:'plan',name:'Планы в игре',t:'n',lv:[
+ ln('Разбуди фигуры','Фигуры спят дома. Пока они спят, они не помогают. Разбудим всех по очереди!','Все проснулись! Спрашивай себя: кто ещё спит?',[['e2e3 f8d6','Слон на f1 заперт. Открой ему дверь: пешка на e3.'],['f1d3 e8g8','Дверь открыта! Слон на d3.'],['e1g1 b7b6','Спрячь короля и разбуди ладью: рокировка!'],['b1d2','Кто ещё спит? Конь! Выведи его на d2.']],{fen:'rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq - 0 4',...LN}),
+ ln('Длинная рокировка','Короля можно спрятать и в другую сторону. Это длинная рокировка!','Король в домике, а ладья сразу в центре. Один ход, два дела!',[['c1d2 b8d7','Между королём и ладьёй должно быть пусто. Убери слона на d2.'],['e1c1 e7e6','Дорога свободна! Короля на две клетки к дальней ладье, на c1.'],['f1c4','Теперь слон на c4, поближе к бою.']],{fen:'rn2kb1r/pp2pppp/2p2n2/q7/3P4/2N2Q1P/PPP2PP1/R1B1KB1R w KQkq - 0 8',...LN}),
+ ln('Пешки берут центр','Кто держит центр, тому легче ходить. Захватим его двумя пешками!','Две пешки стоят в центре рядом. Чужим фигурам тесно!',[['c2c3 g8f6','Сначала помощник: пешка на c3.'],['d2d4 e5d4','Теперь вперёд, пешка на d4!'],['c3d4 c5b4','Помощник забирает: пешка c3 бьёт на d4. Смотри, какой центр!'],['c1d2 b4d2','Шах! Закройся слоном на d2.'],['b1d2','Забери слона конём с b1. Конь сразу вышел в бой!']],{fen:'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4',...LN}),
+ ln('Слабая пешка','Пешка d5 осталась одна: другие пешки её не защитят. Нападём на неё все вместе!','План сработал: нападай вдвоём, втроём и забирай!',[['d1d2 a7a6','На пешку d5 смотрят конь и ладья. Позовём вторую ладью! Сначала уступи место: ладья d1 на d2.'],['a1d1 b7b5','Вторая ладья встаёт за первой: на d1. Теперь нападают трое!'],['f4d5 e7d5','Нас больше! Бей пешку конём.'],['d2d5 d8d5','Забирай ладьёй.'],['d1d5','И второй ладьёй. Пешка наша!']],{fen:'r2r2k1/pp2npp1/7p/3p4/5N2/P1P4P/1P3PP1/R2R2K1 w - - 0 1',...LN}),
+ ln('Ладье нужна дорога','Дорожка без пешек называется открытой. Ладья любит такие дорожки!','Ладья прорвалась в чужой лагерь, а вторая ей помогает!',[['a1c1 a7a6','На линии c нет ни одной пешки. Поставь туда ладью: на c1.'],['c1c7 a8b8','Дорога свободна, вперёд! Ладья на c7 нападает сразу на двоих.'],['f3e5 d7e8','Добавь нападающего: конь на e5!'],['f1c1','Позови вторую ладью: на c1. Вдвоём сильнее!']],{fen:'r4rk1/pp1b1ppp/4pn2/3p4/3P4/3BPN2/PP3PPP/R4RK1 w - - 0 1',...LN}),
+ ln('Крепкий конь','Есть клетки, откуда чужие пешки не могут прогнать фигуру. Поставим туда коня!','Конь в центре как скала. Пешки его никогда не прогонят!',[['g5f6 e7f6','Конь f6 сторожит клетку d5. Разменяй его: слон бьёт на f6.'],['c3d5 c8e6','Сторожа нет! Конь прыгает на d5.'],['d3c4 a8c8','Слон напал на коня. Поддержи коня слоном: на c4.'],['c4b3 f6g5','Ладья смотрит на слона. Отойди на b3 и дальше защищай коня.'],['e1g1','Конь стоит крепко. Теперь спрячь короля: рокировка!']],{fen:'r1bq1rk1/pp2bppp/3p1n2/4p1B1/4P3/2NB4/PPP2PPP/R2QK2R w KQ - 0 1',...LN}),
+ ln('Две угрозы сразу','Слон и ферзь на одной дорожке очень опасны. Построим их и нападём!','Одна угроза хорошо, а две лучше: сразу две не отбить!',[['d1e2 b7b6','Слон d3 смотрит на h7. Готовь ферзя: на e2.'],['e2e4 g7g6','Волшебник зазевался! Ферзь на e4: грозим матом на h7 и нападаем на коня c6.'],['e4c6','Мат он закрыл, а коня бросил. Забирай на c6!']],{fen:'r1bq1rk1/ppp1bppp/2n1p3/8/3P4/2PB1N2/P1P2PPP/R1BQ1RK1 w - - 0 1',...LN}),
+ ln('Лишний конь','У нас на одного коня больше. План простой: меняйся фигурами! Чем меньше фигур, тем сильнее лишняя.','Меняйся, когда у тебя больше. Потом веди короля и проводи пешку!',[['d3d6 c7d6','Предложи размен: ладья бьёт ладью на d6.'],['g1f1 g8f8','Ладей нет, королю больше нечего бояться. Веди его в бой: на f1.'],['f1e2 f8e7','Дальше: на e2.'],['e2d3 e7e6','Ближе к центру: на d3.'],['d3d4','Король в центре, на d4. Он тоже боевая фигура!']],{fen:'6k1/2p2ppp/p2r4/8/8/P2R1N2/5PPP/6K1 w - - 0 1',...LN})]};
 const FIGHT={id:'game',name:'Битва с волшебником',wiz:1,lv:['Ученик','Подмастерье','Волшебник','Мастер','Архимаг'].map((n,i)=>({id:['final3','game2','game3','final4','game5'][i],k:'game',n,size:8,lvl:i,say:vary(['Волшебник-ученик ещё путается. Помни: центр, фигуры, рокировка!','Этот волшебник внимательнее. Следи, чтобы фигуры не стояли без защиты.','Он думает наперёд! Перед ходом спроси: что он хочет?','Мастер не прощает ошибок. Не спеши и ищи план!','Это сам Архимаг! Покажи всё, что умеешь.'],i)}))};
 const PALACE=BASE.pop();
-const W=[...BASE,PALACE,pzw('tm','Мат в один ход','q','mate'),pzw('tf','Бесплатная добыча','r','free'),pzw('tk','Вилка','n','fork'),pzw('ts','Сквозной удар','r','skew'),pzw('t2','Мат в два хода','k','mate2'),OPEN,BLACK,FIGHT];
-const NODES=[{name:'Азбука фигур',s:['p','w'],w:BASE},{name:'Первые приёмы',s:['q','w'],w:[PALACE]},{name:'Шахта задач',s:['r','w'],w:W.filter(w=>w.num)},{name:'Школа дебютов',s:['b','w'],w:[OPEN]},{name:'Играем чёрными',s:['n','b'],w:[BLACK]},{name:'Волшебник',wiz:1,w:[FIGHT]},{name:'Моя стройка',build:1,w:[]}];
+const W=[...BASE,PALACE,pzw('tm','Мат в один ход','q','mate'),pzw('tf','Бесплатная добыча','r','free'),pzw('tk','Вилка','n','fork'),pzw('ts','Сквозной удар','r','skew'),pzw('t2','Мат в два хода','k','mate2'),OPEN,BLACK,FIGHT,END,PLAN];
+const NODES=[{name:'Азбука фигур',s:['p','w'],w:BASE},{name:'Первые приёмы',s:['q','w'],w:[PALACE]},{name:'Шахта задач',s:['r','w'],w:W.filter(w=>w.num)},{name:'Школа дебютов',s:['b','w'],w:[OPEN]},{name:'Планы в игре',s:['n','w'],w:[PLAN]},{name:'Эндшпиль',s:['k','w'],w:[END]},{name:'Играем чёрными',s:['n','b'],w:[BLACK]},{name:'Волшебник',wiz:1,w:[FIGHT]},{name:'Моя стройка',build:1,w:[]}];
 const key=(w,i)=>w.lv[i].id||w.id+i;
 
 /* ---------- правила ходов ---------- */
@@ -318,20 +362,35 @@ function solve(ps,stars,rk,n){
 const parse=m=>{const n=m.length,ps=[],stars=[],rk=new Set();m.forEach((l,i)=>[...l].forEach((c,f)=>{const r=n-1-i;if(c==='*')stars.push(f+','+r);else if(c==='#')rk.add(f+','+r);else if(c!=='.')ps.push({id:'i'+f+r,t:c.toLowerCase(),c:c===c.toLowerCase()?'b':'w',f,r})}));return{n,ps,stars,rk}};
 
 /* ---------- память, голос, звук ---------- */
-let S={done:{},miss:{},mute:false,bonus:0,build:{},side:'w',lost:0};
+let S={done:{},miss:{},mute:false,bonus:0,build:{},side:'w',lost:0,brd:0,pcs:0,ds:0,days:0,day:null};
 try{const x=JSON.parse(localStorage.getItem('chess-kingdom'));if(x)S={...S,...x}}catch(e){}
+if(!BRD[S.brd])S.brd=0;if(!PCS[S.pcs])S.pcs=0;
 const save=()=>{try{localStorage.setItem('chess-kingdom',JSON.stringify(S))}catch(e){}};
 const TTS=self.speechSynthesis;let ruV=null,last='';
 const pick=()=>{try{ruV=TTS.getVoices().find(v=>/^ru/i.test(v.lang))||null}catch(e){}};
 if(TTS){pick();try{TTS.addEventListener('voiceschanged',pick)}catch(e){}}
-function speak(t){last=t;t=t.replace(/\b([a-h])([1-8])\b/g,(_,a,b)=>LET[F.indexOf(a)]+' '+b).replace(/(пешк[а-я]+|буква|букву) ([a-h])\b/g,(_,a,b)=>a+' '+LET[F.indexOf(b)]);if(!TTS||S.mute||!ruV)return;try{TTS.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.voice=ruV;u.pitch=1.25;u.rate=.95;TTS.speak(u)}catch(e){}}
+let humT=0,humAt=0,spoke=false;
+const hush=()=>{clearTimeout(humT);try{TTS&&TTS.cancel()}catch(e){}};
+const audio=()=>{AC=AC||new(self.AudioContext||self.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC};
+/* Квик хмыкает «хм-м» перед фразой, свой синтезированный звук. Возвращает, сколько ждать до слов */
+function hum(){if(S.mute||performance.now()-humAt<1500)return 0;humAt=performance.now();try{const A=audio(),t=A.currentTime+.02,k=.9+Math.random()*.25,o=A.createOscillator(),f=A.createBiquadFilter(),n=A.createBiquadFilter(),g=A.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(215*k,t);o.frequency.linearRampToValueAtTime(180*k,t+.13);o.frequency.linearRampToValueAtTime(275*k,t+.36);f.type='lowpass';f.frequency.value=520;f.Q.value=3;n.type='peaking';n.frequency.value=270;n.Q.value=2;n.gain.value=8;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.1,t+.03);g.gain.linearRampToValueAtTime(.025,t+.14);g.gain.linearRampToValueAtTime(.12,t+.2);g.gain.linearRampToValueAtTime(.0001,t+.38);o.connect(f).connect(n).connect(g).connect(A.destination);o.start(t);o.stop(t+.4);return 400}catch(e){return 0}}
+/* деревянный стук кубика при ходе; hard — взятие */
+function knock(hard){if(S.mute)return;try{const A=audio(),t=A.currentTime,b=A.createBuffer(1,A.sampleRate*.05|0,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;
+ const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),o=A.createOscillator(),h=A.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=hard?700:1100;f.Q.value=1.5;g.gain.value=hard?1:.7;s.connect(f).connect(g).connect(A.destination);s.start(t);
+ o.type='triangle';o.frequency.setValueAtTime(hard?230:320,t);o.frequency.exponentialRampToValueAtTime(hard?80:140,t+.08);h.gain.setValueAtTime(hard?.4:.28,t);h.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(h).connect(A.destination);o.start(t);o.stop(t+.13)}catch(e){}}
+function speak(t){last=t;t=t.replace(/\b([a-h])([1-8])\b/g,(_,a,b)=>LET[F.indexOf(a)]+' '+b).replace(/(пешк[а-я]+|буква|букву) ([a-h])\b/g,(_,a,b)=>a+' '+LET[F.indexOf(b)]);hush();if(S.mute)return;
+ /* первая фраза звучит сразу, без хмыканья: иначе iPad не включит голос */
+ const h=spoke?hum():0;spoke=true;if(!TTS||!ruV)return;const go=()=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.voice=ruV;u.pitch=1.25;u.rate=.95;TTS.speak(u)}catch(e){}};if(h)humT=setTimeout(go,h);else go()}
 function say(t,v){$('talk').textContent=t;speak(v||t)}
-let AC;function beep(...fr){if(S.mute)return;try{AC=AC||new(self.AudioContext||self.webkitAudioContext)();fr.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.24)})}catch(e){}}
+let AC;function beep(...fr){if(S.mute)return;try{audio();fr.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.24)})}catch(e){}}
 
 /* ---------- карта острова ---------- */
-const POS={l:[[.10,.80],[.27,.62],[.43,.83],[.63,.90],[.87,.83],[.72,.61],[.49,.56]],p:[[.24,.85],[.70,.83],[.75,.69],[.27,.71],[.24,.565],[.74,.55],[.28,.42]]};
+const POS={l:[[.09,.75],[.27,.61],[.25,.92],[.43,.82],[.58,.93],[.73,.83],[.90,.92],[.72,.59],[.49,.56]],p:[[.18,.86],[.50,.87],[.82,.86],[.82,.70],[.50,.71],[.18,.70],[.20,.55],[.72,.55],[.26,.41]]};
 const cnt=ws=>ws.reduce((a,w)=>a+w.lv.reduce((b,_,i)=>b+(S.done[key(w,i)]||0),0),0),mx=ws=>ws.reduce((a,w)=>a+w.lv.length*3,0),full=w=>w.lv.every((_,i)=>S.done[key(w,i)]);
-const earned=()=>20+cnt(W)*2+(S.bonus||0),used=()=>Object.values(S.build||{}).reduce((a,s)=>a+s.length,0),left=()=>earned()-used();
+const tot=()=>cnt(W)+(S.ds||0);
+const earned=()=>20+tot()*2+(S.bonus||0),used=()=>Object.values(S.build||{}).reduce((a,s)=>a+s.length,0),left=()=>earned()-used();
 function drawMap(){
  const cv=$('scene'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||$('map').hidden)return;
  const dpr=Math.min(devicePixelRatio||1,2),po=h>w,s=po?Math.min(w/560,h/1150):Math.min(w/1000,h/640),u=Math.max(11,Math.round(19*s));cv.width=w*dpr;cv.height=h*dpr;
@@ -358,9 +417,9 @@ function drawMap(){
   if(m){for(let z=1;z<=m;z++)cu(m===10&&z===7?'i':z===m&&m<7?'c':(z*3+i+j)%5?'v':'c',t.px,t.py,1+z);if(m===7){cu('r',t.px,t.py,9);cu('o',t.px,t.py,10)}if(m===10)cu('r',t.px,t.py,12);if(!i&&!j)for(const z of[13,14])cu(z===14?'o':'r',t.px,t.py,z)}
   else if(t.k==='g'&&t.d>2.6&&t.nn>4.4&&t.cs>6&&t.py>top+u*2&&rnd(t.a*3,t.b*5)<.075){for(const z of[1,2])cu('h',t.px,t.py,t.z+z);
    for(const[dz,R]of[[3,1],[4,1],[5,0]])for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)if(dz<4||!x||!y)cu('l',t.px+(x-y)*u,t.py+(x+y)*u/2,t.z+dz)}}
- $('map').style.setProperty('--s',s*1.05);const cur=[1,2,3,4,5].find(i=>!NODES[i].w.every(full))||5;
+ $('map').style.setProperty('--s',s*1.05);const cur=[1,2,3,4,5,6,7].find(i=>!NODES[i].w.every(full))||7;
  $('nodes').innerHTML=NODES.map((o,i)=>`<button class="node${i===cur?' now':''}" data-w="${i}" style="left:${P[i][0]}px;top:${P[i][1]}px">${o.build?img(cubeImg('r')):o.wiz?wiz():sprite(...o.s)}<span>${o.name}<small>${o.build?`кубиков: ${left()}`:`${cnt(o.w)} из ${mx(o.w)} звёзд`}</small></span></button>`).join('')+`<img id="mk" alt="" src="${cache.kvik||(kvik(),cache.kvik)}" style="left:${P[cur][0]+38*s}px;top:${P[cur][1]-112*s}px">`;
- $('cubs').innerHTML=img(cubeImg('g'))+left()}
+ dayBtn();$('cubs').innerHTML=img(cubeImg('g'))+left()}
 $('nodes').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)enter(+g.dataset.w)});
 function mapSay(t){$('mapsay').textContent=t;speak(t)}
 let PK=0;
@@ -370,14 +429,14 @@ function enter(i){const o=NODES[i];PK=i;if(o.build)return openBuild();
  o.w.map(w=>`${o.w.length>1?`<h3>${w.name}</h3>`:''}<div class="tiles${w.num?' num':''}">${w.lv.map((l,j)=>{const n=S.done[key(w,j)];return`<button class="b${n?' done':''}" data-l="${W.indexOf(w)},${j}">${w.num?j+1:l.n}${three(n||0)}</button>`}).join('')}</div>`).join('');
  $('pick').hidden=false;$('pick').scrollTop=0;beep(440,560)}
 $('pick').addEventListener('click',e=>{const t=e.target.closest('[data-l]'),d=e.target.closest('[data-side]');if(d){S.side=d.dataset.side;save();enter(PK)}else if(t){$('pick').hidden=true;open(...t.dataset.l.split(',').map(Number))}else if(e.target.closest('#pkx')||e.target===$('pick'))$('pick').hidden=true});
-function toMap(){tick++;for(const i of['play','win','pick','build'])$(i).hidden=true;$('map').hidden=false;drawMap();try{TTS&&TTS.cancel()}catch(e){}$('mapsay').textContent='Решай задачи, получай кубики и строй свой замок!'}
+function toMap(){tick++;RV=null;for(const i of['play','win','pick','build','chest'])$(i).hidden=true;$('map').hidden=false;drawMap();hush();$('mapsay').textContent='Решай задачи, получай кубики и строй свой замок!'}
 
 /* ---------- стройка ---------- */
 const BN=9,PAL=[['g',0],['w',0],['c',0],['h',10],['a',20],['r',30],['l',45],['i',60],['v',80],['x',100],['u',130],['o',170]];
 let tool='w',rot=0,BV=null;
 const rc=(x,y)=>{for(let i=0;i<rot;i++)[x,y]=[y,BN-1-x];return x+','+y};
 function openBuild(){tick++;$('map').hidden=true;$('build').hidden=false;pal();drawBuild();speak('Нажимай на площадку и строй!')}
-function pal(){const st=cnt(W);$('pal').innerHTML=`<button class="b${tool==='-'?' on':''}" data-t="-"><svg viewBox="0 0 24 24" style="margin:0;width:36px;height:36px"><path d="M4 4l16 16M20 4 4 20" stroke="#d63f35" stroke-width="5"/></svg>Убрать</button>`+PAL.map(([k,n])=>`<button class="b${tool===k?' on':''}" data-t="${k}" ${st<n?'disabled':''}>${img(cubeImg(k))}${st<n?`${n} звёзд`:TY[k].n}</button>`).join('');$('bcubs').innerHTML=img(cubeImg('g'))+left()}
+function pal(){const st=tot();$('pal').innerHTML=`<button class="b${tool==='-'?' on':''}" data-t="-"><svg viewBox="0 0 24 24" style="margin:0;width:36px;height:36px"><path d="M4 4l16 16M20 4 4 20" stroke="#d63f35" stroke-width="5"/></svg>Убрать</button>`+PAL.map(([k,n])=>`<button class="b${tool===k?' on':''}" data-t="${k}" ${st<n?'disabled':''}>${img(cubeImg(k))}${st<n?`${n} звёзд`:TY[k].n}</button>`).join('');$('bcubs').innerHTML=img(cubeImg('g'))+left()}
 $('pal').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tool=b.dataset.t;const x=$('pal').scrollLeft;pal();$('pal').scrollLeft=x;beep(500)}});
 function drawBuild(){const cv=$('bcv'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.scale(d,d);
  const u=Math.max(12,Math.floor(Math.min(w/(BN*2+1),h/(BN+8)))),H=u*1.05,ox=w/2,oy=h-(BN+.9)*u;BV={u,H,ox,oy};
@@ -396,7 +455,7 @@ $('turn').onclick=()=>{rot=(rot+1)%4;drawBuild();beep(380)};$('bhome').onclick=t
 let G=null,tick=0;const els=new Map();
 const later=(fn,ms)=>{const t=tick;setTimeout(()=>t===tick&&fn(),ms)};
 function open(wi,li){
- tick++;document.querySelectorAll('.conf').forEach(e=>e.remove());const w=W[wi],L=w.lv[li],size=L.m?L.m.length:L.size,b=L.m?parse(L.m):{n:size,ps:[],stars:[],rk:new Set()};
+ tick++;document.querySelectorAll('.conf').forEach(e=>e.remove());RV=null;acts(0);const w=wi<0?DAY:W[wi],L=w.lv[li],size=L.m?L.m.length:L.size,b=L.m?parse(L.m):{n:size,ps:[],stars:[],rk:new Set()};
  G={wi,li,w,L,...b,me:L.me||(L.k==='game'?S.side:'w'),sel:null,mv:0,miss:0,hist:[],qi:0,found:new Set(),busy:false,show:!!L.dots,last:null,hint:null,over:false};
  if(L.k==='go'){G.best=solve(G.ps,G.stars,G.rk,G.n).d;const o=G.ps.filter(p=>p.c==='w');if(o.length===1)G.sel=o[0].id}
  if(L.k==='all'){G.sel=G.ps[0].id;G.need=legal(G.ps[0])}
@@ -405,13 +464,14 @@ function open(wi,li){
  $('wname').textContent=w.name;$('lname').textContent=L.n;$('pips').hidden=w.lv.length>10;
  $('pips').innerHTML=w.lv.map((_,i)=>`<span class="${i===li?'c':S.done[key(w,i)]?'f':''}"></span>`).join('');
  $('kvik').innerHTML=L.k==='war'?wiz():kvik();
+ if(L.k==='end')later(()=>TB(L.t),400);
  $('undo').textContent=L.k!=='game'&&(G.C||L.k==='ask'||L.k==='all')?'Заново':'Назад';
  els.clear();$('pcs').innerHTML='';
  const fl=G.me==='b';$('sq').style.gridTemplate=`repeat(${G.n},1fr)/repeat(${G.n},1fr)`;
- let h='';for(let y=0;y<G.n;y++)for(let x=0;x<G.n;x++){const f=fl?G.n-1-x:x,r=fl?y:G.n-1-y,d=(f+r)%2===0;h+=`<button data-f="${f}" data-r="${r}" class="${d?'d':''}" style="background-image:${(d?TD:TL)[(f*3+r)%2]}" aria-label="${F[f]}${r+1}">${x?'':`<i class="r">${r+1}</i>`}${y<G.n-1?'':`<i class="f">${F[f]}</i>`}</button>`}
+ let h='';for(let y=0;y<G.n;y++)for(let x=0;x<G.n;x++){const f=fl?G.n-1-x:x,r=fl?y:G.n-1-y,d=(f+r)%2===0;h+=`<button data-f="${f}" data-r="${r}" class="${d?'d':''}" style="background-image:${sqTex(d,(f*3+r)%2)}" aria-label="${F[f]}${r+1}">${x?'':`<i class="r">${r+1}</i>`}${y<G.n-1?'':`<i class="f">${F[f]}</i>`}</button>`}
  $('sq').innerHTML=h;if(L.first)G.last=[fr(L.first),fr(L.first.slice(2))];draw();ask();if(L.k==='game'&&G.me==='b'){G.busy=true;later(()=>reply(1),2600)}}
 function ask(){const L=G.L;if(L.k==='line'){const q=L.q[G.qi];say(G.qi?q[1]:L.say+' '+q[1]);return}if(L.k==='game'){if(G.mv)coach();else say(L.say);return}if(L.k==='ask'){const q=L.q[G.qi];say(q.say,q.v)}else say(L.say)}
-const BIG=new Set(['mate','safe','best','line','game','seq','m2']);
+const BIG=new Set(['mate','safe','best','line','game','seq','m2','end']);
 const sqn=(f,r)=>F[f]+(r+1),fr=s=>[F.indexOf(s[0]),+s[1]-1];
 const PX=f=>G.me==='b'?G.n-1-f:f,PY=r=>G.me==='b'?r:G.n-1-r,OP=()=>G.me==='w'?'b':'w';
 const legal=p=>G.C?G.C.moves({square:sqn(p.f,p.r),verbose:true}).map(m=>fr(m.to)):moves(p.t,p.c,p.f,p.r,G.n,atOf(G.ps,G.rk));
@@ -421,7 +481,7 @@ function draw(){
   if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=html()}e.style.transform=`translate(${PX(f)*100}%,${PY(r)*100}%)`};
  for(const k of G.rk){const[f,r]=k.split(',');put('r'+k,'rock',rock,+f,+r)}
  for(const k of G.stars){const[f,r]=k.split(',');put('s'+k,'star',()=>star().replace('<img','<img style="scale:.72"'),+f,+r)}
- for(const p of G.ps)put(p.id,p.t+p.c,()=>sprite(p.t,p.c),p.f,p.r);
+ for(const p of G.ps)put(p.id,p.t+p.c+S.pcs,()=>sprite(p.t,p.c),p.f,p.r);
  for(const[id,e]of els)if(!seen.has(id)){e.remove();els.delete(id)}
  const s=G.ps.find(p=>p.id===G.sel),lg=s&&G.show&&G.L.k!=='all'?legal(s):[];
  for(const b of $('sq').children){const f=+b.dataset.f,r=+b.dataset.r,k=f+','+r;
@@ -460,7 +520,7 @@ function tap(f,r){
 function apply(p,f,r){const hit=G.ps.find(q=>q!==p&&q.f===f&&q.r===r);if(hit)G.ps=G.ps.filter(q=>q!==hit);
  const st=G.stars.includes(f+','+r);G.stars=G.stars.filter(x=>x!==f+','+r);G.last=[[p.f,p.r],[f,r]];p.f=f;p.r=r;return hit||st}
 function move(p,f,r){
- snap();const g=apply(p,f,r);G.mv++;G.show=!!G.L.dots;beep(...(g?[600,800,1000]:[440]));
+ snap();const g=apply(p,f,r);G.mv++;G.show=!!G.L.dots;knock(g);if(g)beep(600,800,1000);
  if(G.L.k==='war'){G.sel=null;G.show=false;draw();warEnd('w')||wizard();return}
  let pr=false;if(p.t==='p'&&r===G.n-1){p.t='q';pr=true;beep(500,630,750,1000)}
  draw();
@@ -488,9 +548,11 @@ function search(B,c,d,a,b){ /* оценка со стороны того, кто
  for(const m of gen(B,c,d<=0)){if(B[m[1]][1]==='k')return 90+d;const v=-search(step(B,m),c==='w'?'b':'w',d-1,-b,-a);if(v>a)a=v;if(a>=b)break}
  return a}
 const ix=s=>{const[f,r]=fr(s);return r*8+f};
+/* ход chess.js на доске-массиве, вместе с рокировкой и взятием на проходе */
+const mvArr=(B,m,c)=>{const X=step(B,[ix(m.from),ix(m.to)]);if(/[kq]/.test(m.flags)){const r=c==='w'?0:56,k=m.flags.includes('k');X[r+(k?7:0)]='';X[r+(k?5:3)]=c+'r'}if(m.flags.includes('e'))X[ix(m.to)+(c==='w'?-8:8)]='';return X};
 function bestMove(c,d,rnd){const ms=G.C.moves({verbose:true}),B=arr(G.ps);let bm,bv=-1e9;
  for(const m of ms){if(m.san.includes('#'))return m;if(m.promotion&&m.promotion!=='q')continue;G.C.move(m);const dr=G.C.in_draw()||G.C.in_threefold_repetition(),f=G.C.fen();let v;
-  if(dr)v=0;else{const X=step(B,[ix(m.from),ix(m.to)]);if(/[kq]/.test(m.flags)){const r=c==='w'?0:56,k=m.flags.includes('k');X[r+(k?7:0)]='';X[r+(k?5:3)]=c+'r'}if(m.flags.includes('e'))X[ix(m.to)+(c==='w'?-8:8)]='';v=-search(X,c==='w'?'b':'w',d,-1e9,1e9)}
+  if(dr)v=0;else{const X=mvArr(B,m,c);v=-search(X,c==='w'?'b':'w',d,-1e9,1e9)}
   G.C.undo();v+=Math.random()*rnd+(/[kq]/.test(m.flags)?.3:0);if(v>bv){bv=v;bm=m}}
  return bm}
 /* сколько фигур соперник может выиграть взятием прямо сейчас */
@@ -510,16 +572,57 @@ function coach(){const C=G.C,me=G.me,op=OP(),R=me==='w'?1:8,is=(s,t)=>{const p=C
   if(is('f','b')||is('c','b'))return say('Дебют. Выводи слонов! Если пешка мешает, открой им дорогу.')}
  if(G.ps.length<=12)return say(G.ps.some(p=>p.c===me&&p.t==='p')?'Фигур мало, это эндшпиль. Веди пешку в ферзи, король поможет!':'Это эндшпиль. Гони чужого короля к краю доски!');
  say(TIPS[G.mv%TIPS.length])}
-const uci=m=>m.from+m.to;
+/* точный расчёт окончаний «король и фигура (или пешка) против короля».
+   Клетки 0..63 (a1 = 0). TB(t)[ход чёрных ? 1 : 0][wk*4096+bk*64+x] = полуходов до цели, 0 = победы нет, у чёрных 1 = мат */
+const TBC={};
+function TB(t){if(TBC[t])return TBC[t];
+ const N=262144,W=new Uint8Array(N),B=new Uint8Array(N),C=new Uint8Array(N),F_=i=>i&7,R_=i=>i>>3,Q=t==='p'?TB('q'):null;
+ const NR=new Uint8Array(4096);for(let a=0;a<64;a++)for(let b=0;b<64;b++)NR[a*64+b]=Math.abs(F_(a)-F_(b))<2&&Math.abs(R_(a)-R_(b))<2;
+ const near=(a,b)=>NR[a*64+b],KN=[...Array(64)].map((_,i)=>[...DR,...DB].map(([a,b])=>[F_(i)+a,R_(i)+b]).filter(([a,b])=>a>=0&&b>=0&&a<8&&b<8).map(([a,b])=>b*8+a));
+ const RAY=[...Array(64)].map((_,i)=>(t==='p'?[]:t==='q'?[...DR,...DB]:DR).map(([a,b])=>{const o=[];let f=F_(i)+a,r=R_(i)+b;while(f>=0&&r>=0&&f<8&&r<8){o.push(r*8+f);f+=a;r+=b}return o}));
+ const LN=new Int8Array(4096);RAY.forEach((v,x)=>v.forEach(y=>y.forEach(z=>LN[x*64+z]=y[0]-x)));if(t==='p')for(let x=0;x<56;x++)for(const s of KN[x])if(R_(s)===R_(x)+1&&F_(s)!==F_(x))LN[x*64+s]=s-x;
+ const hit=(x,s,w)=>{const d=LN[x*64+s];if(!d)return false;for(let y=x+d;y!==s;y+=d)if(y===w)return false;return true};
+ const id=(w,b,x)=>w*4096+b*64+x,ok=(w,b,x)=>w!==b&&w!==x&&b!==x&&!near(w,b);
+ const free=(w,b,x)=>{let n=0;for(const s of KN[b])if(!NR[s*64+w]&&(s===x||!hit(x,s,w)))n++;return n};
+ let q=[];const setW=(i,n)=>{if(!W[i]){W[i]=n;q.push(i)}},setB=(i,n)=>{if(!B[i]){B[i]=n;q.push(i+N)}};
+ for(let w=0;w<64;w++)for(let b=0;b<64;b++)for(let x=0;x<64;x++){if(!ok(w,b,x))continue;
+  if(t==='p'){if(R_(x)===6&&x+8!==w&&x+8!==b&&!hit(x,b,w)&&Q[1][id(w,b,x+8)])setW(id(w,b,x),2)}
+  else if(hit(x,b,w)&&!free(w,b,x))setB(id(w,b,x),1)}
+ while(q.length){const nq=q;q=[];for(const e of nq){
+  if(e>=N){const i=e-N,w=i>>12,b=i>>6&63,x=i&63,n=B[i]+1,put=(w2,x2)=>{if(ok(w2,b,x2)&&!hit(x2,b,w2))setW(id(w2,b,x2),n)};
+   for(const s of KN[w])put(s,x);
+   if(t==='p'){if(R_(x)>1&&x-8!==w&&x-8!==b){put(w,x-8);if(R_(x)===3&&x-16!==w&&x-16!==b)put(w,x-16)}}
+   else for(const y of RAY[x])for(const z of y){if(z===w||z===b)break;put(w,z)}}
+  else{const w=e>>12,b=e>>6&63,x=e&63;
+   for(const s of KN[b]){if(!ok(w,s,x)||t==='p'&&R_(x)<1)continue;const i=id(w,s,x);if(!C[i])C[i]=free(w,s,x)+1;if(--C[i]===1)setB(i,W[e]+1)}}}}
+ return TBC[t]=[W,B]}
+/* эндшпиль: волшебник защищается лучшим образом, ход без победы не засчитываем и объясняем */
+const tbv=()=>{const p=G.ps.find(p=>p.t!=='k'),k=c=>{const x=G.ps.find(p=>p.t==='k'&&p.c===c);return x.r*8+x.f};return p?TB(p.t)[G.C.turn()==='w'?0:1][k('w')*4096+k('b')*64+p.r*8+p.f]:0};
+const tbm=m=>{const ps=G.ps;G.C.move({from:m.from,to:m.to,promotion:'q'});sync();let v=G.C.in_checkmate()?1:tbv();if(v&&m.promotion)v=1;G.C.undo();G.ps=ps;return v};
+const endMoves=()=>G.C.moves({verbose:true}).filter(m=>!m.promotion||m.promotion==='q').map(m=>({m,v:tbm(m)}));
+const endBest=()=>endMoves().filter(x=>x.v).sort((a,b)=>a.v-b.v)[0].m;
+function endTip(){const t=G.L.t,k=G.ps.find(p=>p.t==='k'&&p.c==='b'),w=G.ps.find(p=>p.t==='k'&&p.c==='w'),x=G.ps.find(p=>p.t!=='k'),edge=!k.f||!k.r||k.f===7||k.r===7,d=Math.max(Math.abs(k.f-w.f),Math.abs(k.r-w.r));
+ if(t==='p')return x.r===6?'Последний шаг! Следи, чтобы клетка впереди была свободна.':w.r>x.r?'Король впереди пешки, так и надо! Теперь подумай, кому идти.':d>4?'Чужой король далеко? Тогда пешка бежит сама!':'Пусть король идёт впереди пешки.';
+ if(mates().length)return'Здесь есть мат в один ход. Найди его!';
+ if(!edge)return t==='q'?'Шаг первый: гони короля к краю. Ферзь встаёт от него на прыжок коня.':'Шаг первый: стена! Поставь ладью так, чтобы король не мог пройти.';
+ if(d>2)return'Король у края! Шаг второй: подведи своего короля ближе.';
+ return t==='q'?'Почти! Шаг третий: ищи мат. Но оставь королю клетку, чтобы не было пата.':'Почти! Поставь короля напротив чужого, а потом дай шах ладьёй.'}
+function endMove(s,from,to){const L=G.L,C=G.C;G.d0=G.d0||tbv();const ps=G.ps,g=C.move({from,to,promotion:'q'});sync();const mate=C.in_checkmate(),pat=!mate&&C.in_stalemate(),v=mate?1:tbv(),x=G.ps.find(p=>p.t!=='k'),eat=!mate&&C.moves({verbose:true}).some(m=>m.captured);C.undo();G.ps=ps;
+ if(!v){bad(s.id);G.sel=null;G.show=false;draw();oops(pat?'Стой, это пат! Королю некуда ходить, а шаха нет. Будет ничья. Оставь ему клетку.':eat?`Осторожно! Чужой король съест ${NA[x.t]}.`:s.t==='p'?'Рано! Пешку остановят. Сначала помоги ей королём.':'Так волшебник сделает ничью. Помоги пешке: держи короля рядом и впереди неё.');return}
+ play(from,to);G.mv++;const end=t=>{const o=Math.ceil(G.d0/2);finish(G.miss<=1&&G.mv<=o*2+3?3:G.miss<=4&&G.mv<=o*4+4?2:1,t,L.yes)};
+ if(mate)return end('Шах и мат!');if(g.promotion)return end('Новый ферзь!');
+ G.busy=true;later(()=>{const a=endMoves(),z=Math.max(...a.map(x=>x.v)),b=a.filter(x=>x.v===z),m=b[Math.floor(Math.random()*b.length)].m;G.busy=false;play(m.from,m.to);say(endTip())},650)}
+const PAT='Стой, это пат! Королю некуда ходить, а шаха нет. Будет ничья.';
 function big(s,f,r){const L=G.L,C=G.C,from=sqn(s.f,s.r),to=sqn(f,r);
  if(!has(legal(s),f,r)){bad(s.id);const ps=has(moves(s.t,G.me,s.f,s.r,8,atOf(G.ps,G.rk)),f,r);
   oops(ps?(C.in_check()?'У нас шах! Сначала спаси короля.':'Так нельзя: король попадёт под удар.'):RULE[s.t].replace(' Сквозь камни она не проходит.',''));return}
- const no=()=>{bad(s.id);G.sel=null;G.show=false;draw();oops(G.miss&&L.no2||L.no)};
- if(L.k==='line'){const q=L.q[G.qi];if(from+to!==q[0]){bad(s.id);G.sel=null;G.show=false;if(G.miss)G.hint=[fr(q[0]),fr(q[0].slice(2))];draw();oops('Так тоже ходят, но сейчас разучиваем другой ход. '+q[1]);return}
+ const pat=()=>{C.move({from,to,promotion:'q'});const x=C.in_stalemate();C.undo();return x},no=()=>{bad(s.id);G.sel=null;G.show=false;draw();oops(pat()?PAT:G.miss&&L.no2||L.no)};
+ if(L.k==='end')return endMove(s,from,to);
+ if(L.k==='line'){const q=L.q[G.qi];if(from+to!==q[0]){bad(s.id);G.sel=null;G.show=false;if(G.miss)G.hint=[fr(q[0]),fr(q[0].slice(2))];draw();oops(pat()?PAT:(L.no||'Так тоже ходят, но сейчас разучиваем другой ход.')+' '+q[1]);return}
   play(from,to);G.qi++;if(q[2]){G.busy=true;later(()=>{G.busy=false;play(q[2].slice(0,2),q[2].slice(2));if(G.qi<L.q.length)say(L.q[G.qi][1])},700)}
   if(G.qi>=L.q.length)finish(stars3(),'Отлично!',L.end);return}
  if(L.k==='seq'||L.k==='m2'){const st=G.qi;let ok;if(L.k==='seq')ok=st?to===L.w.slice(2):from+to===L.best[0];else if(!st)ok=L.best.includes(from+to);else ok=mates().some(m=>m.from===from&&m.to===to);
-  if(!ok){bad(s.id);G.sel=null;G.show=false;draw();oops(st?(L.k==='seq'?'Подожди! Сначала забери добычу.':'Теперь нужен мат. Найди его!'):G.miss?L.no2:L.no);return}
+  if(!ok){bad(s.id);G.sel=null;G.show=false;draw();oops(pat()?PAT:st?(L.k==='seq'?'Подожди! Сначала забери добычу.':'Теперь нужен мат. Найди его!'):G.miss?L.no2:L.no);return}
   play(from,to);G.qi++;if(st){finish(stars3(),L.k==='m2'?'Шах и мат!':null,L.yes);return}
   G.busy=true;say(L.mid);later(()=>{const ms=G.C.moves({verbose:true}),m=L.k==='seq'?{from:L.r.slice(0,2),to:L.r.slice(2)}:ms[Math.floor(Math.random()*ms.length)];play(m.from,m.to);G.busy=false;say(L.k==='seq'?'Забирай добычу!':'А теперь поставь мат!')},1900);return}
  if(L.k==='best'&&!L.best.includes(from+to)){if(L.free&&G.C.get(to)&&!G.miss){bad(s.id);G.sel=null;G.show=false;draw();oops('Эту фигуру защищают, или есть добыча получше. Посмотри ещё!');return}return no()}
@@ -533,7 +636,7 @@ function big(s,f,r){const L=G.L,C=G.C,from=sqn(s.f,s.r),to=sqn(f,r);
   $('back').onclick=()=>{C.undo();G.mv--;G.last=null;G.busy=false;sync();draw();say('Подумай ещё. Не спеши!')};$('keep').onclick=reply}
  else reply()}
 function play(from,to){const g=G.C.move({from,to,promotion:'q'});G.sel=null;G.show=false;G.hint=null;G.last=[fr(from),fr(to)];
- const p=G.ps.find(p=>p.f===G.last[0][0]&&p.r===G.last[0][1]);G.ps=G.ps.filter(x=>x===p||x.f!==G.last[1][0]||x.r!==G.last[1][1]);[p.f,p.r]=G.last[1];sync();draw();beep(...(g.captured?[600,800]:[440]));return g}
+ const p=G.ps.find(p=>p.f===G.last[0][0]&&p.r===G.last[0][1]);G.ps=G.ps.filter(x=>x===p||x.f!==G.last[1][0]||x.r!==G.last[1][1]);[p.f,p.r]=G.last[1];sync();draw();knock(g.captured);if(g.captured)beep(600,800);return g}
 /* сила волшебника: [доля случайных ходов, глубина, разброс оценки] */
 const POW=[[.45,0,1.5],[.25,0,.9],[.08,1,.5],[0,1,.15],[0,2,.08]];
 function reply(first){$('talk').textContent=first===1?'Волшебник играет белыми, он ходит первым…':'Волшебник думает…';later(()=>{const ms=G.C.moves({verbose:true}),op=OP();
@@ -546,6 +649,64 @@ function over(c){const C=G.C;if(C.in_checkmate()){if(c===G.me){S.lost=0;finish(3
  if(C.in_draw()||C.in_threefold_repetition()){finish(2,'Ничья!','Силы равны. Это тоже хороший результат!');return true}return false}
 const stars3=()=>G.miss<=1?3:G.miss<=4?2:1;
 
+/* ---------- разбор партии ----------
+   После игры Квик пересматривает ходы ребёнка и показывает до трёх моментов по шагам */
+const NOM={p:'пешка',n:'конь',b:'слон',r:'ладья',q:'ферзь',k:'король'},OUR={p:'нашу пешку',n:'нашего коня',b:'нашего слона',r:'нашу ладью',q:'нашего ферзя'};
+const mvt=m=>/[kq]/.test(m.flags)?'рокировка':`${NOM[m.piece]} ${m.from} на ${m.to}`;
+const board=C=>{const B=Array(64).fill('');C.board().forEach((l,i)=>l.forEach((p,f)=>{if(p)B[(7-i)*8+f]=p.color+p.type}));return B};
+/* после хода соперник ставит мат в два хода с шахом? такой совет не даём */
+const trap=X=>X.moves({verbose:true}).some(y=>{if(!/[+#]/.test(y.san))return false;X.move(y);const all=X.moves({verbose:true}).every(z=>{X.move(z);const m=X.moves().some(s=>s.includes('#'));X.undo();return m});X.undo();return all});
+function moment(C,h,n){const me=h.color,op=me==='w'?'b':'w',B=board(C),fen=C.fen(),ms=C.moves({verbose:true}).filter(m=>!m.promotion||m.promotion==='q'),same=m=>m.from===h.from&&m.to===h.to;
+ const mate=ms.find(m=>m.san.includes('#')),was={fen,m:h},won=h.san.includes('#');
+ if(won)return{good:9,st:[{...was,t:`Главный момент! ${cap(mvt(h))}, и это мат. Вот это удар!`}]};
+ if(mate)return{bad:100,tip:'сначала проверяй все шахи',st:[{...was,t:`Твой ход был такой: ${mvt(h)}. Но здесь пряталось кое-что получше…`},{fen,m:mate,t:`Смотри: ${mvt(mate)}. Это мат в один ход! Всегда проверяй все шахи.`}]};
+ const ev=(m,d)=>-search(mvArr(B,m,me),op,d,-1e9,1e9),q=ms.map(m=>({m,q:ev(m,1)})).sort((a,b)=>b.q-a.q),top=q.slice(0,4);if(!top.some(x=>same(x.m)))top.push(q.find(x=>same(x.m)));
+ for(const x of top)x.v=ev(x.m,2);const my=top.find(x=>same(x.m)),best=top.reduce((a,b)=>b.v>a.v?b:a),diff=best.v-my.v;
+ /* совет показываем, только если более глубокий расчёт его подтвердил и партия ещё не решена */
+ const ck=b=>{const v=ev(b,3),w=ev(h,3);return v>-5&&w<6&&v-w>=2&&!trap(next(b))};
+ const next=m=>{const X=new Chess(fen);X.move({from:m.from,to:m.to,promotion:'q'});return X},A=next(h),af=A.fen(),om=A.moves({verbose:true}),kill=om.find(m=>m.san.includes('#')),safe=m=>!next(m).moves().some(s=>s.includes('#'));
+ if(kill){const b=top.filter(x=>safe(x.m)).sort((a,b)=>b.v-a.v)[0];return b?{bad:90,ck:()=>ck(b.m),tip:'перед ходом проверяй, не грозит ли мат',st:[{...was,t:`Твой ход был такой: ${mvt(h)}. А что задумал волшебник?`},{fen:af,m:kill,t:`Опасность! Он мог ответить: ${mvt(kill)}. Это мат!`},{fen,m:b.m,t:`Лучше так: ${mvt(b.m)}. Теперь мата нет. Сначала смотри, чего хочет волшебник.`}]}:null}
+ if(diff>=2.5&&safe(best.m)){const AB=board(A),r=om.filter(m=>!m.promotion||m.promotion==='q').map(m=>({m,v:-search(mvArr(AB,m,op),me,1,-1e9,1e9)})).sort((a,b)=>b.v-a.v)[0].m;
+  if(best.m.captured&&VAL[best.m.captured]>=3&&best.v-score(B)*(me==='w'?1:-1)>=1.8)return{bad:diff,ck:()=>ck(best.m),tip:'ищи фигуру, которую можно забрать',st:[{...was,t:`Твой ход был такой: ${mvt(h)}. А рядом была добыча! Видишь её?`},{fen,m:best.m,t:`Вот она: ${mvt(best.m)}. Так можно забрать ${NA[best.m.captured]}!`}]};
+  if(r.captured&&VAL[r.captured]>=3&&VAL[r.captured]>=diff-1.5)return{bad:diff+1,ck:()=>ck(best.m),tip:'перед ходом смотри, кого могут съесть',st:[{...was,t:`Твой ход был такой: ${mvt(h)}. Посмотри, кого теперь видит волшебник.`},{fen:af,m:r,t:`Он мог ответить: ${mvt(r)}. И съесть ${OUR[r.captured]}!`},{fen,m:best.m,t:`Лучше так: ${mvt(best.m)}. Перед ходом спроси: кого могут съесть?`}]};
+  return null}
+ if(diff>.6)return null;
+ const g=(v,t)=>({good:v,st:[{...was,t}]}),gain=my.v-score(B)*(me==='w'?1:-1);
+ if(h.promotion)return g(8,`Отлично! Пешка дошла до края и стала ферзём.`);
+ if(h.captured&&VAL[h.captured]>=3&&gain>=1.8)return g(5+VAL[h.captured]/10,`Отличный ход: ${mvt(h)}! Добыча поймана: ты забираешь ${NA[h.captured]}.`);
+ if(/[kq]/.test(h.flags))return g(4,'Очень хорошо: рокировка! Король спрятан, а ладья вышла в бой.');
+ if(n<8&&diff<.35){if(h.piece==='p'&&/[de][45]/.test(h.to))return g(2,`Хорошее начало: ${mvt(h)}. Пешка занимает центр.`);if((h.piece==='n'||h.piece==='b')&&/[18]$/.test(h.from))return g(1,`Хороший ход: ${mvt(h)}. Фигура проснулась и вышла в бой.`)}
+ return null}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+async function analyse(log,me,alive,prog){const C=new Chess(),R=[];let n=0;
+ for(let i=0;i<log.length;i++){if(log[i].color===me){await new Promise(r=>setTimeout(r,0));if(!alive())return null;const x=moment(C,log[i],n++);if(x)R.push({...x,i});prog&&prog(i/log.length)}C.move({from:log[i].from,to:log[i].to,promotion:'q'})}
+ const bads=R.filter(x=>x.bad).sort((a,b)=>b.bad-a.bad),pick=[];for(const b of bads)if(pick.length<2&&!pick.some(x=>Math.abs(x.i-b.i)<4)){await new Promise(r=>setTimeout(r,0));if(!alive())return null;if(!b.ck||b.ck())pick.push(b)}
+ const goods=R.filter(x=>x.good).sort((a,b)=>b.good-a.good).slice(0,Math.max(1,2-pick.length));
+ return[...goods,...pick].sort((a,b)=>a.i-b.i)}
+let RV=null;
+function acts(on){$('undo').textContent='Назад';$('hint').textContent=on?'Дальше':'Подскажи'}
+async function review(){const g=G,t=tick,b=$('rev');if(!g.rv){b.disabled=true;b.textContent='Квик вспоминает…';g.rv=await analyse(g.log,g.me,()=>t===tick,x=>b.textContent=`Квик вспоминает… ${Math.round(x*100)}%`);b.disabled=false;b.textContent='Разбор партии';if(!g.rv)return}
+ if(!g.rv.length){$('wp').textContent='Партия прошла ровно, больших ошибок нет. Молодец!';speak($('wp').textContent);return}
+ RV={i:0,j:0,L:g.rv};document.querySelectorAll('.conf').forEach(e=>e.remove());$('win').hidden=true;$('wname').textContent='Разбор партии';$('pips').hidden=false;acts(1);showRv()}
+function showRv(){tick++;const m=RV.L[RV.i],s=m.st[RV.j];$('lname').textContent=`Момент ${RV.i+1} из ${RV.L.length}`;$('pips').innerHTML=RV.L.map((_,i)=>`<span class="${i===RV.i?'c':i<RV.i?'f':''}"></span>`).join('');
+ G.C=new Chess(s.fen);G.sel=G.hint=G.last=null;G.show=false;sync();draw();say(s.t);later(()=>play(s.m.from,s.m.to),1100)}
+function stepRv(d){const n=RV.j+d;if(RV.L[RV.i].st[n])RV.j=n;else if(RV.L[RV.i+d]){RV.i+=d;RV.j=d>0?0:RV.L[RV.i].st.length-1}else if(d<0)return;else{const b=RV.L.filter(x=>x.bad).sort((a,b)=>b.bad-a.bad)[0];RV=null;tick++;$('wt').textContent='Разбор окончен!';$('wp').textContent=b?`Запомни одно: ${b.tip}. В следующей партии попробуй!`:'Больших ошибок нет. Так держать!';$('gain').hidden=true;$('win').hidden=false;speak($('wt').textContent+' '+$('wp').textContent);return}showRv()}
+
+/* ---------- задание дня ---------- */
+const DAY={id:'day',name:'Задание дня',t:'q',lv:[]},dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const dayStars=()=>S.day&&S.day.d===dayNo()?S.day.n:0;
+function openDay(){const n=dayNo(),[k,...x]=DAYP[n%DAYP.length];DAY.lv=[{size:8,n:'Задача на сегодня',...mk[k](x,n)}];open(-1,0)}
+function dayBtn(){const n=dayStars();$('day').innerHTML=`Задание дня<i>${[1,2,3].map(i=>star(i<=n?1:0)).join('')}</i>`;$('day').classList.toggle('go',!n)}
+$('day').onclick=openDay;
+
+/* ---------- сундук: доски и фигуры за звёзды ---------- */
+const gifts=()=>[...BRD.map(x=>({...x,w:'доска'})),...PCS.map(x=>({...x,w:'фигуры'}))];
+function chest(){const t=tot();$('cht').textContent=`Звёзд: ${t}`;
+ const tile=(k,x,i,h)=>`<button class="b gf${S[k]===i?' on2':''}" data-k="${k}" data-i="${i}" ${t<x.s?'disabled':''}>${h}<span>${x.n}</span><small>${t<x.s?`ещё звёзд: ${x.s-t}`:S[k]===i?'Выбрано':'Можно взять'}</small></button>`;
+ $('chb').innerHTML='<h3>Доски</h3><div class="tiles">'+BRD.map((x,i)=>tile('brd',x,i,`<b class="mb">${[0,1,2,3,4,5,6,7].map(j=>`<u style="background:${((j>>2)+j)%2?x.d[0]:x.l[0]}"></u>`).join('')}</b>`)).join('')+'</div><h3>Фигуры</h3><div class="tiles">'+PCS.map((x,i)=>tile('pcs',x,i,`<b class="mp">${spr('n','w',i)}${spr('n','b',i)}</b>`)).join('')+'</div>';$('chest').hidden=false}
+$('chb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;S[b.dataset.k]=+b.dataset.i;save();knock(1);chest();drawMap()});
+$('chestb').onclick=()=>{chest();speak('Это сундук. За звёзды открываются новые доски и фигуры!')};$('chx').onclick=()=>{$('chest').hidden=true};
+
 /* битва пешек */
 const warMoves=(ps,c)=>{const at=atOf(ps,G.rk);return ps.filter(p=>p.c===c).flatMap(p=>moves('p',c,p.f,p.r,G.n,at).map(([f,r])=>({id:p.id,f,r})))};
 const after=(ps,m)=>ps.filter(p=>p.id===m.id||p.f!==m.f||p.r!==m.r).map(p=>p.id===m.id?{...p,f:m.f,r:m.r}:p);
@@ -556,7 +717,7 @@ function wizard(){G.busy=true;$('talk').textContent='Волшебник дума
   const ms=warMoves(G.ps,'b');let m;
   if(Math.random()<G.L.ai)m=ms[Math.floor(Math.random()*ms.length)];
   else{let bv=-1e9;for(const x of ms){const v=think(after(G.ps,x),'w',2,-1e9,1e9)+Math.random();if(v>bv){bv=v;m=x}}}
-  const hit=apply(G.ps.find(p=>p.id===m.id),m.f,m.r);beep(...(hit?[300,240]:[330]));G.busy=false;draw();
+  const hit=apply(G.ps.find(p=>p.id===m.id),m.f,m.r);knock(hit);if(hit)beep(300,240);G.busy=false;draw();
   if(!warEnd('b'))say(hit?'Волшебник съел пешку! Твой ход.':'Твой ход!')},800)}
 function warEnd(c){const w=G.ps.filter(p=>p.c==='w'),b=G.ps.filter(p=>p.c==='b');
  if(w.some(p=>p.r===G.n-1)||!b.length){finish(3,'Победа!','Волшебник побеждён! Твоя пешка дошла первой.');return true}
@@ -564,10 +725,10 @@ function warEnd(c){const w=G.ps.filter(p=>p.c==='w'),b=G.ps.filter(p=>p.c==='b')
  if(!warMoves(G.ps,c==='w'?'b':'w').length){finish(2,'Ничья!','Пешки упёрлись друг в друга. Это ничья!');return true}
  return false}
 
-function finish(n,t,p){G.over=true;G.sel=null;G.show=false;draw();const id=key(G.w,G.li),was=full(G.w);const b0=earned();S.done[id]=Math.max(S.done[id]||0,n);if(G.L.k==='game')S.bonus+=n===3?10:n===2?5:3;save();G.gain=earned()-b0;
- const end=!was&&full(G.w);t=t||praise();p=p||(n===3?'Все три звезды твои!':'Задание выполнено! Можно пройти ещё раз и собрать больше звёзд.');
- if(end)p=`${G.w.name}: всё пройдено! Эта земля свободна.`;
- later(()=>{$('wst').innerHTML=[1,2,3].map(i=>star(i<=n?1:0)).join('');$('wt').textContent=t;$('wp').textContent=p;$('next').textContent=G.li+1<G.w.lv.length?'Дальше':'На карту';$('tomap').hidden=G.li+1>=G.w.lv.length;$('gain').hidden=!G.gain;$('gain').innerHTML=`${img(cubeImg('g'))} +${G.gain} кубиков для стройки`;if(G.L.k==='game')$('next').textContent=n>1&&G.li<4?'Сильнее!':n===1&&S.lost>1&&G.li?'Полегче':G.li<4?'Дальше':'На карту';$('win').hidden=false;
+function finish(n,t,p){G.over=true;G.sel=null;G.show=false;draw();const id=key(G.w,G.li),was=full(G.w);const b0=earned(),t0=tot(),day=G.w===DAY;if(day){const h=dayStars();if(!h)S.days++;S.ds+=Math.max(0,n-h);S.day={d:dayNo(),n:Math.max(n,h)}}else S.done[id]=Math.max(S.done[id]||0,n);if(G.L.k==='game')G.log=G.C.history({verbose:true});if(G.L.k==='game')S.bonus+=n===3?10:n===2?5:3;save();G.gain=earned()-b0;
+ const end=!day&&!was&&full(G.w);t=t||praise();p=p||(n===3?'Все три звезды твои!':'Задание выполнено! Можно пройти ещё раз и собрать больше звёзд.');
+ if(end)p=`${G.w.name}: всё пройдено! Эта земля свободна.`;if(day)p+=' Завтра будет новое задание!';const gf=gifts().find(x=>x.s>t0&&x.s<=tot());if(gf)p+=` В сундуке подарок: ${gf.w} «${gf.n}»!`;
+ later(()=>{$('wst').innerHTML=[1,2,3].map(i=>star(i<=n?1:0)).join('');$('wt').textContent=t;$('wp').textContent=p;$('next').textContent=G.li+1<G.w.lv.length?'Дальше':'На карту';$('tomap').hidden=G.li+1>=G.w.lv.length;$('gain').hidden=!G.gain;$('gain').innerHTML=`${img(cubeImg('g'))} +${G.gain} кубиков для стройки`;if(G.L.k==='game')$('next').textContent=n>1&&G.li<4?'Сильнее!':n===1&&S.lost>1&&G.li?'Полегче':G.li<4?'Дальше':'На карту';$('rev').hidden=!(G.log&&G.log.filter(m=>m.color===G.me).length>3);$('win').hidden=false;
   if(n>1)beep(523,659,784,1047);speak(t+' '+p);if(n===3||end)for(let i=0;i<22;i++){const e=document.createElement('div');e.className='conf';e.style.left=Math.random()*96+'vw';e.style.animationDelay=Math.random()*.8+'s';e.innerHTML=img(cubeImg('gowur'[i%5]));document.body.append(e);setTimeout(()=>e.remove(),3600)}},650)}
 
 /* ---------- управление ---------- */
@@ -580,11 +741,11 @@ const up=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(d.on){els.get(
  if(f<0||r<0||f>=G.n||r>=G.n)return;if(d.on){if(f!==d.f||r!==d.r)tap(f,r)}else if(!d.p)tap(f,r)};
 bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',up);
 $('sq').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)tap(+b.dataset.f,+b.dataset.r)});
-$('home').onclick=toMap;$('tomap').onclick=toMap;$('again').onclick=()=>{if(!G||G.over)return;if(G.L.k==='war'||(G.L.k==='game'&&(G.busy||G.mv)))speak(last);else ask()};
-$('undo').onclick=()=>{if(!G||G.busy||G.over)return;if(G.L.k==='game'){if(!G.mv){return}G.C.undo();G.C.undo();G.mv--;G.sel=null;G.show=false;G.hint=G.last=null;sync();draw();beep(330);say('Вернулись на ход назад. Подумай!');return}if(G.C){open(G.wi,G.li);return}if(G.L.k==='ask'||G.L.k==='all'){open(G.wi,G.li);return}const h=G.hist.pop();if(!h)return;Object.assign(G,h);G.hint=null;if(G.L.k==='war')G.sel=null;draw();beep(330)};
-$('hint').onclick=()=>{if(!G||G.busy||G.over)return;const L=G.L;
+$('home').onclick=toMap;$('tomap').onclick=toMap;$('rev').onclick=review;$('again').onclick=()=>{if(RV)return showRv();if(!G||G.over)return;if(G.L.k==='war'||(G.L.k==='game'&&(G.busy||G.mv)))speak(last);else ask()};
+$('undo').onclick=()=>{if(RV)return stepRv(-1);if(!G||G.busy||G.over)return;if(G.L.k==='game'){if(!G.mv){return}G.C.undo();G.C.undo();G.mv--;G.sel=null;G.show=false;G.hint=G.last=null;sync();draw();beep(330);say('Вернулись на ход назад. Подумай!');return}if(G.C){open(G.wi,G.li);return}if(G.L.k==='ask'||G.L.k==='all'){open(G.wi,G.li);return}const h=G.hist.pop();if(!h)return;Object.assign(G,h);G.hint=null;if(G.L.k==='war')G.sel=null;draw();beep(330)};
+$('hint').onclick=()=>{if(RV)return stepRv(1);if(!G||G.busy||G.over)return;const L=G.L;
  if(L.k==='ask'){const q=L.q[G.qi];const c=[];for(let f=0;f<G.n;f++)for(let r=0;r<G.n;r++){const p=G.ps.find(p=>p.f===f&&p.r===r);if(q.who?p&&p.t===q.who:q.ok(f,r)&&!p&&!G.found.has(f+','+r))c.push([f,r])}G.hint=c.slice(0,1);say('Смотри, вот здесь!')}
- else if(G.C){let m;if(L.k==='mate'||(L.k==='m2'&&G.qi))m=mates()[0];else if(L.k==='seq'&&G.qi)m={from:L.w.slice(0,2),to:L.w.slice(2)};else if(!'game safe'.includes(L.k)){const u=L.k!=='line'?L.best[0]:L.q[G.qi][0];m={from:u.slice(0,2),to:u.slice(2)}}else m=bestMove(G.me,1,0);const[a,b]=fr(m.from);G.sel=G.ps.find(p=>p.f===a&&p.r===b).id;G.show=true;G.hint=[fr(m.to)];say(L.k==='game'?'Я бы пошёл сюда!':'Смотри, вот сюда!')}
+ else if(G.C){let m;if(L.k==='end')m=endBest();else if(L.k==='mate'||(L.k==='m2'&&G.qi))m=mates()[0];else if(L.k==='seq'&&G.qi)m={from:L.w.slice(0,2),to:L.w.slice(2)};else if(!'game safe'.includes(L.k)){const u=L.k!=='line'?L.best[0]:L.q[G.qi][0];m={from:u.slice(0,2),to:u.slice(2)}}else m=bestMove(G.me,1,0);const[a,b]=fr(m.from);G.sel=G.ps.find(p=>p.f===a&&p.r===b).id;G.show=true;G.hint=[fr(m.to)];say(L.k==='game'?'Я бы пошёл сюда!':'Смотри, вот сюда!')}
  else if(L.k==='all'){G.hint=G.need.filter(x=>!G.found.has(x.join())).slice(0,1);say(RULE[G.ps[0].t])}
  else if(L.k==='go'){const s=solve(G.ps,G.stars,G.rk,G.n);G.sel=s.first.id;G.show=true;G.hint=[[s.first.f,s.first.r]];say(RULE[G.ps.find(p=>p.id===G.sel).t]+' Попробуй сюда!')}
  else{let bm,bv=1e9;for(const m of warMoves(G.ps,'w')){const v=think(after(G.ps,m),'b',3,-1e9,1e9);if(v<bv){bv=v;bm=m}}G.sel=bm.id;G.show=true;G.hint=[[bm.f,bm.r]];say('Я бы пошёл сюда!')}
@@ -593,12 +754,12 @@ $('re').onclick=()=>open(G.wi,G.li);$('next').onclick=()=>$('next').textContent=
 $('go').onclick=()=>{$('start').hidden=true;pick();beep(523,659);mapSay('Решай задачи, получай кубики и строй свой замок!')};
 function parents(){const t=W.reduce((a,w)=>a+w.lv.filter((_,i)=>S.done[key(w,i)]).length,0),n=W.reduce((a,w)=>a+w.lv.length,0);
  $('psum').textContent=`Пройдено ${t} из ${n}. Где ошибок много, там стоит поиграть ещё или разобрать тему вместе.`;
- $('prows').innerHTML=W.map(w=>{const d=w.lv.filter((_,i)=>S.done[key(w,i)]).length;return`<div class="pr"><span>${w.name}</span><b><i style="width:${d/w.lv.length*100}%"></i></b><span>${d}/${w.lv.length}, ошибок ${S.miss[w.id]||0}</span></div>`}).join('');
+ $('prows').innerHTML=W.map(w=>{const d=w.lv.filter((_,i)=>S.done[key(w,i)]).length;return`<div class="pr"><span>${w.name}</span><b><i style="width:${d/w.lv.length*100}%"></i></b><span>${d}/${w.lv.length}, ошибок ${S.miss[w.id]||0}</span></div>`}).join('')+`<div class="pr"><span>Задание дня</span><b></b><span>дней: ${S.days||0}, ошибок ${S.miss.day||0}</span></div>`;
  pick();$('pvoice').textContent=ruV?'Голос: '+ruV.name+'.':'На этом устройстве не найден русский голос, поэтому Квик пока молчит. Его можно добавить в настройках планшета, в разделе синтеза речи.';
  $('mute').textContent=S.mute?'Включить звук':'Выключить звук';$('reset').textContent='Стереть прогресс';$('par').hidden=false}
 $('parents').onclick=parents;$('pclose').onclick=()=>{$('par').hidden=true;drawMap()};
-$('mute').onclick=()=>{S.mute=!S.mute;save();try{TTS&&TTS.cancel()}catch(e){}$('mute').textContent=S.mute?'Включить звук':'Выключить звук'};
-$('reset').onclick=e=>{if(e.target.textContent!=='Точно стереть?'){e.target.textContent='Точно стереть?';return}S={...S,done:{},miss:{},bonus:0,build:{},lost:0};save();parents()};
+$('mute').onclick=()=>{S.mute=!S.mute;save();hush();$('mute').textContent=S.mute?'Включить звук':'Выключить звук'};
+$('reset').onclick=e=>{if(e.target.textContent!=='Точно стереть?'){e.target.textContent='Точно стереть?';return}S={...S,done:{},miss:{},bonus:0,build:{},lost:0,brd:0,pcs:0,ds:0,days:0,day:null};save();parents()};
 $('sart').innerHTML=kvik();
 const ro=new ResizeObserver(()=>{drawMap();if(!$('build').hidden)drawBuild()});ro.observe(document.body);drawMap();
 
