@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#2b2233"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Шахматы">
 <style>
-:root{color-scheme:light;--ink:#2b2233;--paper:#fbf1d6;--red:#d63f35;--redd:#96241f;--sun:#ffcf3a;--px:"Pixelify Sans","Nunito",Verdana,sans-serif}
+:root{color-scheme:light;--ink:#2b2233;--paper:#fbf1d6;--red:#d63f35;--redd:#96241f;--sun:#ffcf3a;--px:Nunito,Verdana,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:#6fc3f0;color:var(--ink);font:700 18px/1.35 Nunito,Verdana,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -16,11 +16,11 @@ body{background:#6fc3f0;color:var(--ink);font:700 18px/1.35 Nunito,Verdana,sans-
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 img{image-rendering:pixelated;display:block}
-.b{min-height:54px;padding:8px 18px;background:#f0dcae;border:3px solid var(--ink);box-shadow:inset 4px 4px 0 #fff9,inset -4px -6px 0 #b98f5466;font:600 20px/1.15 var(--px)}
+.b{min-height:54px;padding:8px 18px;background:#f0dcae;border:3px solid var(--ink);box-shadow:inset 4px 4px 0 #fff9,inset -4px -6px 0 #b98f5466;font:900 20px/1.15 var(--px)}
 .b:active{box-shadow:inset 4px 6px 0 #0003}
 .b.go{background:var(--red);color:#fff;box-shadow:inset 4px 4px 0 #ff9a86,inset -4px -6px 0 var(--redd)}
 .b svg{width:26px;height:26px;vertical-align:-6px;margin-right:8px}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--px);font-weight:700}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--px);font-weight:900}
 .scr{position:fixed;inset:0}
 @keyframes bob{50%{transform:translateY(-4%)}}
 @keyframes shake{25%{translate:-7% 0}50%{translate:7% 0}75%{translate:-4% 0}}
@@ -34,7 +34,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--px);font-weight:700}
 #map canvas{position:absolute;inset:0;width:100%;height:100%}
 .node{position:absolute;background:none;padding:0;width:max-content;display:grid;justify-items:center;transform:translate(-50%,-72%)}
 .node img{height:calc(96px*var(--s))}
-.node span{background:var(--paper);border:3px solid var(--ink);box-shadow:inset 3px 3px 0 #fff,inset -3px -4px 0 #d9bf83;padding:5px 10px 7px;white-space:nowrap;font:600 max(13px,calc(18px*var(--s)))/1.1 var(--px);margin-top:4px}
+.node span{background:var(--paper);border:3px solid var(--ink);box-shadow:inset 3px 3px 0 #fff,inset -3px -4px 0 #d9bf83;padding:5px 10px 7px;white-space:nowrap;font:900 max(13px,calc(18px*var(--s)))/1.1 var(--px);margin-top:4px}
 .node small{display:block;font:700 max(13px,calc(14px*var(--s)))/1.2 Nunito,sans-serif}
 .node.now span{background:var(--sun);box-shadow:inset 3px 3px 0 #fff6b0,inset -3px -4px 0 #d79a1c}
 #mk{position:absolute;pointer-events:none;height:calc(76px*var(--s));animation:bob 1.6s infinite ease-in-out}
@@ -43,7 +43,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--px);font-weight:700}
 #hero p{margin-top:8px;max-width:21em}
 #top{position:absolute;right:16px;top:16px;display:flex;gap:10px;align-items:center}
 #top .cub{background:var(--paper);border:3px solid var(--ink);padding:7px 12px;min-height:54px}
-.cub{display:flex;align-items:center;gap:8px;font:600 24px/1 var(--px)}.cub img{height:34px}
+.cub{display:flex;align-items:center;gap:8px;font:900 24px/1 var(--px)}.cub img{height:34px}
+@media(orientation:portrait) and (min-width:701px){#hero{width:calc(100% - 390px)}}
 @media(max-width:700px){#top{top:auto;bottom:12px;left:16px;justify-content:space-between}#hero h1{font-size:34px}#hero p{font-size:16px}}
 </style>
 <main id="map" class="scr">

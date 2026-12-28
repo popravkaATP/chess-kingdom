@@ -5,4 +5,4 @@
 
 **Установить как приложение:** откройте ссылку и выберите «Добавить на экран „Домой“» (iPad, iPhone: Safari → «Поделиться»; Android: Chrome → меню).
 
-Правила шахмат: [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 (BSD). Шрифты: Nunito и Pixelify Sans (OFL).
+Правила шахмат: [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 (BSD). Шрифт: Nunito (OFL).
