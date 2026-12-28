@@ -155,6 +155,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--px);font-weight:900}
 <div class="ov" id="par" hidden><div class="card" id="pcard"><h2>Родителям</h2><p id="psum"></p><div id="prows"></div><p id="pvoice" style="margin-top:14px"></p><p>Одно занятие лучше держать в пределах 10–15 минут. Прогресс хранится только на этом устройстве, в этом браузере.</p><div class="row"><button class="b" id="mute"></button><button class="b" id="reset">Стереть прогресс</button><button class="b go" id="pclose">Закрыть</button></div></div></div>
 
 <script src="rules.js"></script>
+<script src="voice/list.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), INK='#2b2233';
@@ -212,7 +213,7 @@ const sqTex=(d,i)=>{const k='sq'+S.brd+d+i;return cache[k]=cache[k]||tex(BRD[S.b
 const rock=()=>img(cache.rock=cache.rock||cube('c',30).toDataURL());
 
 /* ---------- уровни ---------- */
-const RULE={p:'Пешка идёт только вперёд, а бьёт наискосок.',r:'Ладья ходит прямо: вперёд, назад и вбок. Сквозь камни она не проходит.',b:'Слон ходит только наискосок.',n:'Конь прыгает буквой Г: две клетки прямо и одна вбок.',q:'Ферзь ходит и прямо, и наискосок.',k:'Король ходит на одну клетку.'};
+const RULE={p:'Пешка идёт только вперёд, а бьёт наискосок.',r:'Ладья ходит прямо: вперёд, назад и вбок. Сквозь камни она не проходит.',b:'Слон ходит только наискосок.',n:'Конь прыгает буквой Г: две клетки в любую сторону и одна вбок.',q:'Ферзь ходит и прямо, и наискосок.',k:'Король ходит на одну клетку.'};
 const F='abcdefgh', LET=['а','бэ','цэ','дэ','е','эф','жэ','аш'];
 const go=(n,say,m,dots)=>({k:'go',n,say,m,dots}), all=(n,say,m)=>({k:'all',n,say,m});
 const color=(d,x)=>[1,2,3].map(i=>({say:`Найди ${x} клетку. ${i} из 3`,v:i===1?`Найди три ${d?'тёмные':'светлые'} клетки`:'Ещё одну!',ok:(f,r)=>((f+r)%2===0)===d,no:`Это другая. Нам нужна ${d?'тёмная':'светлая'}!`,keep:1}));
@@ -250,7 +251,7 @@ const BASE=[
  go('Лесная тропа','Проведи слона через лес без подсказок.',["#.*#..","...#..","*.....","##....","#.*#..",".B...."],0),
  go('Два слона','Один слон для светлых клеток, другой для тёмных. Помогут друг другу!',[".pp.##","......","*.....",".*....","..#..#","..BB.."],0)]},
 {id:'knight',name:'Горы коней',t:'n',lv:[
- go('Буква Г','Это мой ход! Две клетки прямо и одна вбок. Прыгай к звезде!',['.....','.*...','...*.','.....','..N..'],1),
+ go('Буква Г','Это мой ход! Две клетки в любую сторону и одна вбок. Прыгай к звезде!',['.....','.*...','...*.','.....','..N..'],1),
  go('Прыг через камни','Кони умеют прыгать через камни. Только мы так можем!',['...*.','.###.','*#N#.','.###.','.....'],1),
  all('Все прыжки','Покажи все клетки, куда прыгнет конь!',['.....','.....','..N..','.....','.....']),
  go('Горная тропа','Допрыгай до всех звёзд. Подумай на два прыжка вперёд!',[".#.#.*","..#...","..#...","*#....","..*...","N....."],0),
@@ -370,7 +371,11 @@ const TTS=self.speechSynthesis;let ruV=null,last='';
 const pick=()=>{try{ruV=TTS.getVoices().find(v=>/^ru/i.test(v.lang))||null}catch(e){}};
 if(TTS){pick();try{TTS.addEventListener('voiceschanged',pick)}catch(e){}}
 let humT=0,humAt=0,spoke=false;
-const hush=()=>{clearTimeout(humT);try{TTS&&TTS.cancel()}catch(e){}};
+/* записанный голос Квика: voice/list.js — список «фраза: номер файла». Фразу собираем из одного или нескольких файлов */
+const VO=self.VOICE||{},VA=new Audio();let vq=[];VA.preload='auto';
+function clips(t){if(VO[t])return[VO[t]];for(let i=t.lastIndexOf(' ');i>0;i=t.lastIndexOf(' ',i-1)){const a=VO[t.slice(0,i)],b=a&&clips(t.slice(i+1));if(b)return[a,...b]}return null}
+function playClips(q,fail){vq=q.slice(1);VA.onended=()=>{if(vq.length)playClips(vq,fail)};VA.src=`voice/${q[0]}.mp3`;const src=VA.src,p=VA.play();if(p)p.catch(e=>{if(e.name!=='AbortError'&&VA.src===src){vq=[];fail()}})}
+const hush=()=>{clearTimeout(humT);vq=[];VA.onended=null;VA.pause();try{TTS&&TTS.cancel()}catch(e){}};
 const audio=()=>{AC=AC||new(self.AudioContext||self.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC};
 /* Квик хмыкает «хм-м» перед фразой, свой синтезированный звук. Возвращает, сколько ждать до слов */
 function hum(){if(S.mute||performance.now()-humAt<1500)return 0;humAt=performance.now();try{const A=audio(),t=A.currentTime+.02,k=.9+Math.random()*.25,o=A.createOscillator(),f=A.createBiquadFilter(),n=A.createBiquadFilter(),g=A.createGain();
@@ -382,7 +387,7 @@ function knock(hard){if(S.mute)return;try{const A=audio(),t=A.currentTime,b=A.cr
  o.type='triangle';o.frequency.setValueAtTime(hard?230:320,t);o.frequency.exponentialRampToValueAtTime(hard?80:140,t+.08);h.gain.setValueAtTime(hard?.4:.28,t);h.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(h).connect(A.destination);o.start(t);o.stop(t+.13)}catch(e){}}
 function speak(t){last=t;t=t.replace(/\b([a-h])([1-8])\b/g,(_,a,b)=>LET[F.indexOf(a)]+' '+b).replace(/(пешк[а-я]+|буква|букву) ([a-h])\b/g,(_,a,b)=>a+' '+LET[F.indexOf(b)]);hush();if(S.mute)return;
  /* первая фраза звучит сразу, без хмыканья: иначе iPad не включит голос */
- const h=spoke?hum():0;spoke=true;if(!TTS||!ruV)return;const go=()=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.voice=ruV;u.pitch=1.25;u.rate=.95;TTS.speak(u)}catch(e){}};if(h)humT=setTimeout(go,h);else go()}
+ const h=spoke?hum():0,cl=clips(t);if(!spoke&&cl&&TTS)try{const u=new SpeechSynthesisUtterance('а');u.volume=0;TTS.speak(u)}catch(e){}/* будим и голос устройства: он читает разбор партии */spoke=true;if(!cl&&(!TTS||!ruV))return;const tts=()=>{if(TTS&&ruV)try{const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.voice=ruV;u.pitch=1.25;u.rate=.95;TTS.speak(u)}catch(e){}},go=()=>cl?playClips(cl,tts):tts();if(h)humT=setTimeout(go,h);else go()}
 function say(t,v){$('talk').textContent=t;speak(v||t)}
 let AC;function beep(...fr){if(S.mute)return;try{audio();fr.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.24)})}catch(e){}}
 
@@ -755,7 +760,7 @@ $('go').onclick=()=>{$('start').hidden=true;pick();beep(523,659);mapSay('Реш�
 function parents(){const t=W.reduce((a,w)=>a+w.lv.filter((_,i)=>S.done[key(w,i)]).length,0),n=W.reduce((a,w)=>a+w.lv.length,0);
  $('psum').textContent=`Пройдено ${t} из ${n}. Где ошибок много, там стоит поиграть ещё или разобрать тему вместе.`;
  $('prows').innerHTML=W.map(w=>{const d=w.lv.filter((_,i)=>S.done[key(w,i)]).length;return`<div class="pr"><span>${w.name}</span><b><i style="width:${d/w.lv.length*100}%"></i></b><span>${d}/${w.lv.length}, ошибок ${S.miss[w.id]||0}</span></div>`}).join('')+`<div class="pr"><span>Задание дня</span><b></b><span>дней: ${S.days||0}, ошибок ${S.miss.day||0}</span></div>`;
- pick();$('pvoice').textContent=ruV?'Голос: '+ruV.name+'.':'На этом устройстве не найден русский голос, поэтому Квик пока молчит. Его можно добавить в настройках планшета, в разделе синтеза речи.';
+ pick();$('pvoice').textContent=ruV?'Квик говорит своим голосом. Разбор партии читает голос устройства: '+ruV.name+'.':'Квик говорит своим голосом. Для разбора партии нужен русский голос, а на этом устройстве он не найден. Его можно добавить в настройках планшета, в разделе синтеза речи.';
  $('mute').textContent=S.mute?'Включить звук':'Выключить звук';$('reset').textContent='Стереть прогресс';$('par').hidden=false}
 $('parents').onclick=parents;$('pclose').onclick=()=>{$('par').hidden=true;drawMap()};
 $('mute').onclick=()=>{S.mute=!S.mute;save();hush();$('mute').textContent=S.mute?'Включить звук':'Выключить звук'};
@@ -764,5 +769,5 @@ $('sart').innerHTML=kvik();
 const ro=new ResizeObserver(()=>{drawMap();if(!$('build').hidden)drawBuild()});ro.observe(document.body);drawMap();
 
 }
-</script><script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</script><script>if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(r=>r.active.postMessage('voices'))})</script>
 </body></html>
